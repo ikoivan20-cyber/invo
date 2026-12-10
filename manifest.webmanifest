@@ -1,0 +1,38 @@
+{
+  "id": "./",
+  "name": "Invo – akceptacja faktur",
+  "short_name": "Invo",
+  "lang": "pl",
+  "dir": "ltr",
+  "description": "Faktury z KSeF zatwierdzasz w minutę: biała lista VAT, zmiana konta, duplikaty i terminy w jednym miejscu.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#e6ebf1",
+  "theme_color": "#e6ebf1",
+  "categories": [
+    "finance",
+    "business",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

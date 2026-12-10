@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Invo</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Invo">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#e6ebf1">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#161920">
+<meta name="description" content="Invo: akceptacja faktur zakupowych z KSeF na telefonie.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%234f7bff'/%3E%3Cstop offset='1' stop-color='%231c38c8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='url(%23g)'/%3E%3Cg transform='translate(4 4)'%3E%3Ccircle cx='7.6' cy='6.8' r='2' fill='white'/%3E%3Cpath d='M8 11.4l2.2 5.8 7.6-9.8' fill='none' stroke='white' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/g%3E%3C/svg%3E">
+<meta name="claude:search" content="Invo: aplikacja do akceptacji faktur zakupowych z KSeF w miękkim stylu 3D, z wypukłymi kartami i przyciskami na jasnoszarym tle oraz niebieskimi akcentami. Przegląd pokazuje obieg faktur na zaokrąglonych słupkach 3D, wydatki według kategorii, tygodniowe wydatki jako niebieską krzywą, terminy płatności jako kulki i tarczę ryzyka na niebieskiej karcie. Faktury się zatwierdza, odrzuca i odhacza jako zapłacone; po NIP-ie aplikacja uzupełnia dane firmy, a zakładka Kontrola ma limity wydatków, które AI wypełnia z opisu albo zdjęcia. Ma logowanie kodem, kreator podłączenia KSeF, film wprowadzający oraz jasny i ciemny motyw. Inaczej: neumorficzny dashboard faktur, obieg kosztów, panel płatności.">
+<script>try{const m=localStorage.getItem('akcept.theme');if(m==='light'||m==='dark')document.documentElement.dataset.mode=m}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work dashboard for an owner deciding about money, calm and exact
+   IDEA a soft 3D payments console (neumorphism): raised cards and keys on a blue-grey desk, pressed wells for inputs, light from the top left
+   PICTURE the invoice pipeline as rounded 3D bars, the chosen stage a glowing blue column; risk as a dial on a blue card
+   COLOUR blue-grey ground, near-white faces, ink #1b2233; one blue gradient for action and flow, red only for risk, green only for checks
+   TYPE Plus Jakarta Sans for titles and figures, Geist for text
+   LAYOUT laptop: pipeline 2/3 beside spending 1/3, then three cards, then the list; phone: stacked cards, floating tab bar */
+:root{color-scheme:light dark;--bg:light-dark(#e6ebf1,#161920);--card:light-dark(#f1f4f8,#1d2129);--ink:light-dark(#1b2233,#eef1f7);--mut:light-dark(#5b6477,#9aa3b5);--rule:light-dark(#d9dfe8,#2a2f3a);--soft:light-dark(#e9edf3,#191c24);--edge:light-dark(rgb(255 255 255/.75),rgb(255 255 255/.045));--blue:light-dark(#2a52f0,#6d8dff);--blue2:light-dark(#1c38c8,#4a6cff);--bluep:light-dark(#e2e9ff,#1b2242);--teal:light-dark(#0b8fae,#3cc8e8);--violet:light-dark(#6a4fdc,#a08cff);--amber:light-dark(#c97700,#ffb547);--pink:light-dark(#ec2c84,#ff6aa9);--green:light-dark(#139a4f,#3ddc7f);--orange:#ff7a1a;--red:light-dark(#c8201a,#ff6b63);--redp:light-dark(#fbe3e1,#3a1a1c);--redt:light-dark(#b81b12,#ff8a83);--greent:light-dark(#0c6b35,#3ddc7f);--avt:light-dark(#1b3bd1,#a9bcff);--btn:light-dark(#1b2233,#eef1f7);--btnink:light-dark(#ffffff,#111520);--gut:max(4vw,16px);
+  /* 3D: cień z prawej u dołu, światło z lewej u góry */
+  --shd:light-dark(rgb(146 162 189/.55),rgb(0 0 0/.6));--shl:light-dark(rgb(255 255 255/.95),rgb(255 255 255/.05));
+  --up:10px 10px 24px var(--shd),-10px -10px 24px var(--shl);--up2:6px 6px 14px var(--shd),-6px -6px 14px var(--shl);--up3:3px 3px 8px var(--shd),-3px -3px 8px var(--shl);
+  --in:inset 4px 4px 9px var(--shd),inset -4px -4px 9px var(--shl);--in2:inset 2px 2px 5px var(--shd),inset -2px -2px 5px var(--shl);
+  --grad:linear-gradient(135deg,#3a63f5,#1c38c8);--glow:0 10px 22px -8px rgb(31 63 214/.7),inset 0 1px 0 rgb(255 255 255/.28);
+  --face:linear-gradient(145deg,light-dark(#f7f9fc,#232833),light-dark(#e9edf3,#1b1f27));--disp:"Plus Jakarta Sans",Geist,system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+:root[data-mode=light]{color-scheme:light}
+:root[data-mode=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body,.card,.nav,.pill,.tg,.nb{transition:background-color .25s,border-color .25s,color .25s}
+.tg{width:44px;height:44px;border-radius:999px;display:grid;place-items:center;flex:none;background:var(--card);border:1px solid var(--rule)}
+.tg:hover{background:var(--soft)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Geist,Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0;text-align:inherit}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.top,.tr,.wrap{max-width:calc(1240px + 2 * var(--gut));margin:0 auto;padding-left:var(--gut);padding-right:var(--gut)}
+.top{display:flex;align-items:center;gap:18px;padding-top:16px;padding-bottom:12px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:20px;letter-spacing:-.02em;flex:none}
+.lg{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#ff8a1f,#ec2c84);color:#fff;display:grid;place-items:center;flex:none}
+.lg svg{stroke-width:2.4}
+.nav{display:flex;gap:2px;padding:4px;background:var(--card);border:1px solid var(--rule);border-radius:999px;flex:none}
+.nb{position:relative;display:flex;align-items:center;gap:6px;min-height:40px;padding:0 16px;border-radius:999px;font-weight:500;font-size:14px;color:var(--mut);white-space:nowrap}
+.nb:hover{color:var(--ink)}
+.nb[aria-current=page]{background:var(--btn);color:var(--btnink)}
+.nb svg{display:none}
+.bd{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#d5271d;color:#fff;font:600 13px/20px Geist,system-ui,sans-serif;font-style:normal;text-align:center}
+.bd:empty{display:none}
+.sp{flex:1}
+.pill{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:999px;background:var(--card);border:1px solid var(--rule);font-size:14px;white-space:nowrap;flex-shrink:0}
+button.pill{min-height:44px}
+button.pill:hover{background:var(--soft)}
+.spin svg{animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.firm{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:500;min-height:44px;padding:2px 14px 2px 2px;border-radius:14px;flex:0 1 auto;overflow:hidden}
+.firm span:last-child{max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.firm .av{flex:none;max-width:none}
+.firm:hover{background:var(--card)}
+.tr{display:flex;align-items:flex-end;justify-content:space-between;gap:12px 16px;flex-wrap:wrap;padding-top:10px;padding-bottom:18px}
+h1{font-size:clamp(36px,5vw,52px);line-height:1.05;font-weight:500;letter-spacing:-.035em;margin:0}
+.pills{display:flex;gap:8px;flex-wrap:wrap}
+.wrap{display:grid;gap:16px;padding-bottom:48px}
+.g1{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:16px}
+.g2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.1fr) minmax(0,.8fr);gap:16px}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:22px;padding:18px 20px}
+.ch{display:flex;justify-content:space-between;align-items:baseline;gap:4px 12px;flex-wrap:wrap}
+.ch h2{font-size:17px;font-weight:600;margin:0;letter-spacing:-.01em}
+.mt{font-size:13px;color:var(--mut)}
+.big{font-size:clamp(36px,4vw,48px);font-weight:500;letter-spacing:-.035em;line-height:1.05;margin:14px 0 4px;white-space:nowrap}
+.big small{font-size:15px;color:var(--mut);letter-spacing:0;font-weight:400}
+.pipe{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:14px}
+.pc{display:flex;flex-direction:column;border-left:1px solid var(--rule);padding-top:4px}
+.pc:first-child{border-left:0}
+.pl{font-size:13px;color:var(--mut);padding:0 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pv{font-size:clamp(22px,2.3vw,30px);font-weight:500;letter-spacing:-.03em;padding:0 12px;white-space:nowrap;line-height:1.25}
+.pv small{font-size:13px;color:var(--mut);font-weight:400;letter-spacing:0}
+.pc.sel .pl{color:var(--ink);font-weight:600}
+.pbar{position:relative;height:160px;margin-top:14px;display:flex;align-items:flex-end}
+.hb{width:100%;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--blue) 45%,transparent) 0 1.5px,transparent 1.5px 7px),var(--bluep);border-top:2px solid var(--blue);transition:height .3s}
+.pc:hover .hb{background-color:color-mix(in srgb,var(--blue) 14%,var(--card))}
+.pc.sel .hb{background:linear-gradient(180deg,var(--blue),var(--blue2));border-color:var(--blue2)}
+.tip{position:absolute;left:6px;right:6px;z-index:1;text-align:center;background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:4px 6px;font-size:13px}
+.ask{margin-top:16px;border:1px solid var(--rule);background:var(--soft);border-radius:16px;padding:12px 14px}
+.aq{display:flex;gap:10px;align-items:flex-start;font-size:15px}
+.aq svg{color:var(--blue);flex:none;margin-top:1px}
+.aq mark{background:light-dark(#ffe7d4,#4a2a12);color:light-dark(#a84400,#ffb47a);border-radius:6px;padding:0 4px}
+.qs{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.qc{min-height:44px;padding:0 14px;border-radius:999px;background:var(--card);border:1px solid var(--rule);font-size:14px}
+.qc[aria-pressed=true]{border-color:var(--blue);color:var(--blue);font-weight:600}
+.chg{font-size:14px;color:var(--mut)}
+.chg b{color:var(--ink);font-weight:600}
+.cats{display:grid;gap:14px;margin-top:20px}
+.cat{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;font-size:14px}
+.cat b{font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ln{grid-column:1/-1;height:6px;border-radius:3px;background:var(--soft);overflow:hidden}
+.ln i{display:block;height:100%;border-radius:3px}
+.fig{position:relative;height:200px;margin-top:10px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.dhead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.dside{text-align:right;font-size:14px;color:var(--mut);padding-bottom:6px}
+.dside b{display:block;color:var(--ink);font-size:17px;font-weight:600}
+.dots{position:relative;display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:5px;margin-top:40px}
+.dc{display:flex;flex-direction:column-reverse;gap:5px;align-items:center}
+.dc i{width:100%;max-width:15px;aspect-ratio:1;border-radius:50%;background:color-mix(in srgb,var(--green) 13%,var(--card))}
+.dc i.g{background:var(--green)}
+.dc i.w{background:color-mix(in srgb,var(--green) 45%,var(--card))}
+.dc i.x{background:var(--red)}
+.peak{position:absolute;top:-32px;transform:translateX(-50%);background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:2px 8px;font-size:13px;white-space:nowrap}
+.dl{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-top:8px}
+.key{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:12px}
+.key span{display:flex;align-items:center;gap:6px}
+.key i{width:10px;height:10px;border-radius:50%}
+.grad{color:#fff;border:0;display:flex;flex-direction:column}
+.grad,.gp,.mgr{background:linear-gradient(rgb(0 0 0/.1),rgb(0 0 0/.1)),radial-gradient(circle at 15% 12%,#ffb347 0,transparent 45%),radial-gradient(circle at 88% 22%,#ff4f9a 0,transparent 50%),radial-gradient(circle at 25% 95%,#3d5bff 0,transparent 55%),radial-gradient(circle at 92% 92%,#8f5bff 0,transparent 50%),#f4645a}
+.tag{align-self:flex-start;background:rgb(255 255 255/.22);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600}
+.pct{font-size:clamp(56px,7vw,80px);font-weight:500;letter-spacing:-.045em;line-height:1;margin:18px 0 6px}
+.grad p{margin:0 0 10px;font-size:15px}
+.grad ul{list-style:none;margin:0 0 16px;padding:0;font-size:14px;display:grid;gap:4px}
+.grad .b{margin-top:auto;background:#fff;color:#111;align-self:flex-start}
+.lh{display:flex;justify-content:space-between;align-items:baseline;gap:4px 12px;flex-wrap:wrap;margin-bottom:8px}
+.lh h2{font-size:17px;font-weight:600;margin:0}
+.rw{display:flex;align-items:center;gap:8px 12px;border-top:1px solid var(--rule)}
+.ro{flex:1;display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:12px 6px;border-radius:12px}
+.ro:hover{background:var(--soft)}
+.av{grid-row:span 2;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-weight:600;font-size:14px;color:var(--avt);background:color-mix(in srgb,var(--blue) var(--p,12%),var(--card));flex:none}
+.av.L{width:52px;height:52px;border-radius:15px;font-size:17px}
+.nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.am{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.me{font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.late{color:var(--red);font-weight:600}
+.chips{display:flex;gap:6px;justify-content:flex-end}
+.chip{font-size:13px;line-height:1;padding:5px 9px;border-radius:999px;background:var(--soft);white-space:nowrap}
+.chip.x{background:var(--redp);color:var(--redt);font-weight:600}
+.chip.ok{background:color-mix(in srgb,var(--green) 14%,var(--card));color:var(--greent);font-weight:600}
+.qa{display:flex;gap:6px;flex:none}
+.b{min-height:44px;border-radius:999px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 16px;white-space:nowrap;font-size:14px}
+.b.pri{background:var(--btn);color:var(--btnink)}
+.b.sec{background:var(--card);border:1px solid var(--rule)}
+.b.dan{color:var(--red);border:1px solid color-mix(in srgb,var(--red) 40%,transparent)}
+.b:active{transform:scale(.98)}
+.grp{font-size:13px;font-weight:600;color:var(--mut);padding:16px 6px 6px}
+.empty{padding:40px 20px;text-align:center;color:var(--mut)}
+.empty b{display:block;color:var(--ink);font-size:20px;font-weight:600;margin-bottom:4px}
+.empty .b{margin-top:16px}
+.srch{position:relative;margin:4px 0 10px}
+.srch svg{position:absolute;left:14px;top:13px;color:var(--mut)}
+.srch input{width:100%;height:46px;font:16px Geist,system-ui,sans-serif;padding:0 16px 0 42px;border:1px solid var(--rule);border-radius:999px;background:var(--soft);color:var(--ink)}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-top:14px;margin-top:6px;border-top:1px solid var(--rule);font-size:13px;color:var(--mut)}
+.scrim{position:fixed;inset:0;z-index:20;background:rgb(10 10 14/.32);opacity:0;pointer-events:none;transition:opacity .2s}
+.scrim.on{opacity:1;pointer-events:auto}
+.det{position:fixed;top:0;right:0;bottom:0;z-index:21;width:min(460px,100%);background:var(--card);border-left:1px solid var(--rule);display:flex;flex-direction:column;transform:translateX(100%);visibility:hidden;transition:transform .24s ease,visibility 0s linear .24s}
+.det.on{transform:none;visibility:visible;transition:transform .24s ease,visibility 0s}
+.dh{flex:none;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:max(10px,env(safe-area-inset-top)) 16px 10px 10px;border-bottom:1px solid var(--rule)}
+.back{display:flex;align-items:center;gap:4px;min-height:44px;padding:0 12px 0 6px;font-weight:600;color:var(--blue)}
+.db{flex:1;overflow-y:auto;padding:6px 22px 24px}
+.dtop{display:flex;align-items:center;gap:14px;margin-top:14px}
+.dtop h2{font-size:22px;font-weight:600;letter-spacing:-.02em;line-height:1.15;margin:0 0 2px}
+.due{margin:6px 0 0;font-size:15px}
+.checks{list-style:none;margin:18px 0;padding:2px 14px;background:var(--soft);border-radius:16px}
+.checks li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;padding:11px 0;border-bottom:1px solid var(--rule);font-size:15px;line-height:1.35}
+.checks li:last-child{border:0}
+.ic{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:#fff}
+.ic.ok{background:var(--green)}
+.ic.bad{background:var(--red)}
+.ic.inf{background:var(--mut)}
+.checks small{display:block;color:var(--mut);font-size:13px;margin-top:3px}
+.bt{color:var(--red);font-weight:600}
+.ib{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none}
+.ib:hover{background:var(--soft)}
+.accb{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 4px;padding:10px 4px 10px 14px;border:1.5px solid var(--rule);border-radius:16px;margin:0 0 16px}
+.accn{font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
+.accb .ib{grid-row:1/3;grid-column:2;color:var(--blue)}
+.accb.warn{border-color:color-mix(in srgb,var(--red) 60%,transparent)}
+.accb.warn .accn{color:var(--red)}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;margin:0 0 18px;font-size:15px}
+.kv dt{color:var(--mut)}
+.kv dd{margin:0;text-align:right;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.it{width:100%;border-collapse:collapse;font-size:14px}
+.it th{text-align:left;font-weight:500;color:var(--mut);padding:6px 0;border-bottom:1px solid var(--rule)}
+.it td{padding:9px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+.it .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;padding-left:12px}
+.l{display:block;font-size:14px;font-weight:600;margin:20px 0 6px}
+textarea{width:100%;min-height:76px;font:16px/1.4 Geist,system-ui,sans-serif;padding:10px 12px;border:1px solid var(--rule);border-radius:14px;background:var(--card);color:var(--ink);resize:vertical}
+.hint{font-size:13px;color:var(--mut);margin:6px 0 0}
+.acts{flex:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:10px;padding:12px 20px max(14px,env(safe-area-inset-bottom));border-top:1px solid var(--rule)}
+.acts .b{min-height:50px;font-size:15px}
+.acts .w{grid-column:1/-1}
+.sheet{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;padding:16px;background:rgb(10 10 14/.38)}
+.sheet.on{display:flex}
+.sheet .in{width:min(420px,100%);background:var(--card);border-radius:22px;padding:20px}
+.sheet h3{margin:0 0 4px;font-size:20px;font-weight:600}
+.sheet p{margin:0 0 10px;font-size:14px;color:var(--mut)}
+.sheet .b{width:100%;margin-top:8px;justify-content:flex-start;border-radius:14px}
+.sheet .b.x{justify-content:center;border:0;color:var(--blue)}
+.toast{position:fixed;left:50%;bottom:24px;z-index:40;width:min(440px,calc(100% - 24px));transform:translate(-50%,8px);background:var(--btn);color:var(--btnink);border-radius:16px;padding:4px 4px 4px 16px;display:flex;align-items:center;gap:8px;min-height:52px;font-size:15px;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .18s,transform .18s,visibility 0s linear .18s}
+.toast.on{opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%,0);transition:opacity .18s,transform .18s,visibility 0s}
+.toast span{flex:1}
+.toast button{min-height:44px;padding:0 14px;font-weight:700;text-decoration:underline}
+.b.x{border:0;background:none;color:var(--blue)}
+.b.full{width:100%;min-height:50px;font-size:15px}
+.ban{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 10px 10px 18px;border-radius:18px;background:var(--bluep);border:1px solid color-mix(in srgb,var(--blue) 25%,transparent);font-size:15px}
+.ban svg{color:var(--blue);flex:none}
+.ban span{flex:1;min-width:200px}
+.gate{position:fixed;inset:0;z-index:50;background:var(--bg);overflow-y:auto;display:none}
+.gate.on{display:block}
+.gate{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+.instw:empty{display:none}
+.instw{display:grid;gap:8px;margin-top:12px}
+#acc .instw{margin:0 0 8px}
+.gw{min-height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;padding:16px;max-width:1280px;margin:0 auto}
+.gf{display:flex;flex-direction:column;justify-content:center;padding:24px 16px}
+.gfi{width:min(420px,100%);margin:0 auto}
+.gh{font-size:clamp(32px,4vw,44px);font-weight:500;letter-spacing:-.035em;line-height:1.05;margin:28px 0 8px}
+.gs{color:var(--mut);margin:0 0 8px;font-size:15px}
+.gp{border-radius:28px;color:#fff;padding:clamp(24px,4vw,48px);display:flex;flex-direction:column;justify-content:flex-end;min-height:560px}
+.gp h2{font-size:clamp(28px,3.4vw,44px);font-weight:500;letter-spacing:-.03em;line-height:1.08;margin:0 0 24px;max-width:15ch}
+.gp ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.gp li{background:rgb(255 255 255/.16);border:1px solid rgb(255 255 255/.28);border-radius:16px;padding:14px;font-size:14px}
+.gp li b{display:block;font-size:16px;margin-bottom:2px}
+.fld{display:grid;gap:6px;margin-top:14px}
+.fld label,.lb{font-size:14px;font-weight:600}
+[hidden]{display:none!important}
+#to{z-index:60}
+.inp{width:100%;height:50px;font:16px Geist,system-ui,sans-serif;padding:0 16px;border:1px solid var(--rule);border-radius:14px;background:var(--card);color:var(--ink)}
+.inp[aria-invalid=true]{border-color:var(--red)}
+textarea.inp{height:auto;min-height:104px;padding:12px 16px;resize:vertical;font:16px/1.5 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+.inp[readonly]{background:var(--soft);color:var(--mut)}
+.inp.code{letter-spacing:.5em;font-size:22px;text-align:center}
+.gfi .brand,.wtop .brand{font-size:20px}
+.gfi>.b{margin-top:0}
+#wzhelp{margin-top:10px}
+.err{color:var(--red);font-size:13px;min-height:20px;margin:6px 0 4px}
+.or{display:flex;align-items:center;gap:12px;color:var(--mut);font-size:13px;margin:16px 0}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--rule)}
+.note{font-size:13px;color:var(--mut);margin-top:16px}
+.wz{width:min(640px,100%);margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 16px 48px}
+.wtop{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:4px 0 20px}
+.steps{display:flex;gap:6px;margin-bottom:8px}
+.st{flex:1;height:4px;border-radius:2px;background:var(--rule)}
+.st.on{background:var(--blue)}
+.wz .gh{margin-top:4px;margin-bottom:14px}
+.opt{display:grid;grid-template-columns:22px minmax(0,1fr);gap:12px;align-items:start;padding:14px 16px;border:1.5px solid var(--rule);border-radius:16px;margin-top:10px;cursor:pointer;background:var(--card)}
+.opt:first-child{margin-top:0}
+.opt:has(input:checked){border-color:var(--blue);background:color-mix(in srgb,var(--blue) 7%,var(--card))}
+.opt input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--blue)}
+.opt b{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:16px}
+.opt small{display:block;font-size:14px;color:var(--mut);margin-top:2px}
+.file{position:relative;display:flex;align-items:center;gap:10px;min-height:50px;padding:0 14px;border:1px dashed color-mix(in srgb,var(--mut) 60%,transparent);border-radius:14px;cursor:pointer;font-size:15px;color:var(--mut)}
+.file.has{color:var(--ink);border-style:solid}
+.file:focus-within{outline:2px solid var(--blue);outline-offset:2px}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+.wn svg{margin-top:1px}
+.wn{display:grid;grid-template-columns:18px minmax(0,1fr);gap:10px;padding:12px 14px;border-radius:14px;background:light-dark(#fff4e5,#3a2a12);color:light-dark(#7a4300,#ffcf8f);font-size:14px;margin-top:16px}
+.help{font-size:14px;color:var(--mut);margin:14px 0 0}
+.perm{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.perm li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;font-size:15px}
+.perm small{display:block;color:var(--mut);font-size:13px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg label{position:relative}
+.seg input{position:absolute;opacity:0}
+.seg span{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--rule);background:var(--card);font-size:14px;cursor:pointer}
+.seg input:checked+span{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+.seg input:focus-visible+span{outline:2px solid var(--blue);outline-offset:2px}
+.sumr{margin:18px 0 0;padding-top:14px;border-top:1px solid var(--rule)}
+.wbtn{display:flex;justify-content:space-between;gap:10px;margin-top:18px}
+.wbtn .b{flex:1}
+.prog{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.prog li{display:flex;align-items:center;gap:12px;font-size:15px;color:var(--mut)}
+.prog li.on,.prog li.ok{color:var(--ink)}
+.pi{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--rule);flex:none}
+.prog li.on .pi{border-color:var(--blue);border-top-color:transparent;animation:sp .8s linear infinite}
+.prog li.ok .pi{background:var(--green);border-color:var(--green);color:#fff}
+.done{text-align:center}
+.ic2{width:64px;height:64px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;margin:8px auto 16px}
+.done p{margin:0 0 18px}
+.done .wn{text-align:left;margin:0 0 18px}
+.ah{display:flex;gap:14px;align-items:center;margin-bottom:14px}
+.ah h3{margin:0}
+.ks{border:1px solid var(--rule);border-radius:16px;padding:12px 14px;margin-bottom:6px}
+.kt{display:flex;align-items:center;gap:8px;font-weight:600;margin-bottom:8px}
+.kt::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--mut)}
+.ks.on .kt::before{background:var(--green)}
+.ks .kv{margin:0;font-size:14px}
+#acc .b{justify-content:center}
+/* ---------- NIP i kontrola ---------- */
+.lnk{color:var(--blue);font-weight:600;text-decoration:underline;text-underline-offset:3px;min-height:32px}
+.hint2{font-size:13px;color:var(--mut);margin:6px 0 0}
+.fco{margin-top:14px;border:1px solid var(--rule);border-radius:18px;padding:14px 16px;background:var(--card)}
+.fct{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.fct b{display:block;font-size:16px;line-height:1.25;margin-bottom:4px}
+.fco .kv{margin:0 0 8px;font-size:14px}
+.src{font-size:12px;color:var(--mut);margin:0}
+.fco .fld{margin-top:12px}
+.ld{display:flex;gap:10px;align-items:center;color:var(--mut);font-size:14px}
+.spn{width:18px;height:18px;border-radius:50%;border:2px solid var(--blue);border-top-color:transparent;animation:sp .8s linear infinite;flex:none}
+.aic .ch h2{display:flex;align-items:center;gap:8px}
+.aic .ch svg{color:var(--blue)}
+.aic>.mt{display:block;margin:4px 0 12px;font-size:14px}
+.aib{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.file2{position:relative;cursor:pointer}.file2 input{position:absolute;opacity:0;width:1px;height:1px}.file2:focus-within{outline:2px solid var(--blue);outline-offset:2px}
+.aiw{display:flex;gap:10px;align-items:center;margin-top:14px;color:var(--mut);font-size:14px}
+.props{margin-top:14px;display:grid;gap:8px}
+.prop{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;align-items:start;padding:12px 14px;border:1px solid var(--rule);border-radius:14px;background:var(--soft)}
+.prop input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--blue)}
+.prop small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+.ctls{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:12px;margin-top:6px}
+.ctl{border:1px solid var(--rule);border-radius:18px;padding:12px 14px;display:grid;gap:10px;align-content:start}
+.ctl.bad{border-color:color-mix(in srgb,var(--red) 45%,transparent)}
+.cth{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.cth b{display:block;font-size:16px}
+.cth .mt{font-size:13px}
+.cth .ib{margin:-8px -8px 0 0}
+.cbar{display:flex;height:10px;border-radius:5px;background:var(--soft);overflow:hidden}
+.cbar i{display:block;height:100%;background:var(--green)}
+.cbar i.w{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--green) 60%,transparent) 0 2px,transparent 2px 5px)}
+.cbar.over i{background:var(--red)}.cbar.over i.w{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--red) 60%,transparent) 0 2px,transparent 2px 5px)}
+.cfx{display:flex;justify-content:space-between;gap:4px 10px;flex-wrap:wrap;font-size:13px;color:var(--mut)}
+.cfx b{color:var(--ink)}.ctl.bad .cfx b{color:var(--red)}
+.cv2{display:flex;gap:6px;flex-wrap:wrap}
+.cv2 .chip{min-height:32px;cursor:pointer;font:inherit;font-size:13px;font-weight:600}
+.cok{display:flex;gap:6px;align-items:center;color:var(--greent);font-size:14px;font-weight:600}
+select.inp{appearance:auto;padding-right:10px}
+textarea#aiq{font:16px/1.45 Geist,system-ui,sans-serif;min-height:92px}
+#cs .b{justify-content:center}
+.phq{display:grid;grid-template-columns:116px minmax(0,1fr);gap:14px;align-items:center;padding:12px;border:1px solid var(--rule);border-radius:16px;margin:0 0 8px}
+.qrb{width:116px;height:116px;background:#fff;border-radius:12px;display:grid;place-items:center;overflow:hidden}
+.qrb svg{width:100%;height:100%;display:block}
+.phq b{display:block;font-size:15px;margin-bottom:2px}
+.sheet .phq p{margin:0 0 2px;font-size:13px}
+claude-share{display:block}
+@media (max-width:700px){.phq{display:none}}
+#csin,#accin{max-height:92dvh;overflow:auto}
+#cs .seg{margin-top:2px}
+/* ---------- film ---------- */
+dialog.film{border:0;padding:16px;margin:0;width:100vw;height:100dvh;max-width:100vw;max-height:100dvh;background:transparent;color:var(--ink)}
+dialog.film[open]{display:flex;align-items:center;justify-content:center}
+dialog.film::backdrop{background:rgb(10 10 14/.6);backdrop-filter:blur(6px)}
+.fw{width:min(660px,100%);max-height:100%;overflow-y:auto;background:var(--card);border:1px solid var(--rule);border-radius:26px;padding:16px;display:grid;gap:12px}
+.fhd{display:flex;align-items:center;gap:10px}
+.fhd .brand{font-size:17px}.fhd .lg{width:28px;height:28px;border-radius:8px}
+.fch{flex:1;font-size:13px;color:var(--mut);text-align:right}
+.stage{position:relative;width:100%;aspect-ratio:5/4;max-height:min(50vh,480px);border-radius:18px;overflow:hidden;border:1px solid var(--rule);background:radial-gradient(circle at 15% 0%,color-mix(in srgb,#ff8a1f 16%,transparent),transparent 55%),radial-gradient(circle at 100% 100%,color-mix(in srgb,#ec2c84 13%,transparent),transparent 55%),var(--soft)}
+.cap{min-height:84px}
+.cap h2{margin:0;font-size:22px;font-weight:600;letter-spacing:-.02em;line-height:1.2}
+.cap p{margin:4px 0 0;color:var(--mut);font-size:15px}
+.segs{display:flex;gap:4px}
+.sg{flex:1;height:28px;display:flex;align-items:center}
+.sg i{display:block;width:100%;height:4px;border-radius:2px;background:var(--rule);overflow:hidden}
+.sg i b{display:block;height:100%;background:var(--ink);transform-origin:left;transform:scaleX(var(--f,0))}
+.sg.c1 i b{background:var(--blue)}
+.fctl{display:flex;align-items:center;gap:6px;flex-wrap:wrap;user-select:none;-webkit-user-select:none}
+.fb{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none}
+.fb:hover{background:var(--soft)}
+#fpp{background:var(--btn);color:var(--btnink)}
+.ft{font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums;margin:0 8px 0 4px}
+.fchap{display:flex;gap:6px;margin-left:auto}
+.fchap button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--rule);font-size:13px;font-weight:500;white-space:nowrap}
+.fchap button[aria-current=true]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+.fend{display:flex;gap:8px;flex-wrap:wrap}
+.fend .b{flex:1}
+/* sceny: płótno 400×320 skalowane do sceny */
+.cv{position:absolute;left:50%;top:50%;width:400px;height:320px;transform:translate(-50%,-50%) scale(var(--k,1));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-size:14px;line-height:1.35}
+.stage.paused .cv,.stage.paused .cv *{animation-play-state:paused!important}
+.a-up{animation:fup .6s cubic-bezier(.2,.8,.2,1) var(--d,0s) both}
+.a-pop{animation:fpop .45s cubic-bezier(.2,1.4,.4,1) var(--d,0s) both}
+.a-in{animation:fin .5s ease var(--d,0s) both}
+.a-r{animation:fright .6s cubic-bezier(.2,.8,.2,1) var(--d,0s) both}
+.a-out{animation:fout .3s ease var(--d,0s) both}
+@keyframes fup{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes fpop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@keyframes fin{from{opacity:0}to{opacity:1}}
+@keyframes fright{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:none}}
+@keyframes fout{from{opacity:1}to{opacity:0;transform:scale(.8)}}
+.mc{width:100%;background:var(--card);border:1px solid var(--rule);border-radius:16px;padding:10px 14px;box-shadow:0 10px 28px rgb(0 0 0/.08)}
+.mr{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:0 10px;align-items:center;padding:8px 0;border-top:1px solid var(--rule)}
+.mr:first-child{border-top:0}
+.mav{grid-row:span 2;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:11px;font-weight:600;color:var(--blue);background:var(--bluep)}
+.mn{font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ma{font-weight:600;font-size:13px;text-align:right;white-space:nowrap}
+.ms{font-size:12px;color:var(--mut)}
+.mch{justify-self:end;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--soft);color:var(--mut);white-space:nowrap}
+.mch.x{background:var(--redp);color:var(--red)}
+.mch.ok{background:color-mix(in srgb,var(--green) 16%,var(--card));color:var(--green)}
+.mch.b{background:var(--bluep);color:var(--blue);font-size:13px;padding:5px 12px}
+.sw{display:grid;justify-self:end}.sw>*{grid-area:1/1;justify-self:end}
+.mbs{display:flex;gap:8px;justify-content:flex-end;padding-top:6px}
+.mb{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 14px;border-radius:999px;font-weight:600;font-size:12px;white-space:nowrap}
+.mb.pri{background:var(--btn);color:var(--btnink)}.mb.sec{border:1px solid var(--rule);background:var(--card)}.mb.dan{color:var(--red);border:1px solid color-mix(in srgb,var(--red) 40%,transparent)}
+.tap{position:relative;animation:fpress .35s ease var(--t,1.5s) both}
+.tap::after{content:"";position:absolute;inset:-6px;border-radius:999px;border:2px solid var(--blue);opacity:0;pointer-events:none;animation:fring .8s ease var(--t,1.5s) both}
+@keyframes fpress{40%{transform:scale(.88)}100%{transform:none}}
+@keyframes fring{0%{opacity:0;transform:scale(.8)}30%{opacity:1}100%{opacity:0;transform:scale(1.3)}}
+.mtoast{display:flex;gap:14px;align-items:center;background:light-dark(#18181b,#33333b);border:1px solid light-dark(transparent,#4a4a54);color:#fff;border-radius:12px;padding:9px 14px;font-size:12px}
+.mtoast b{color:#9db3ff}
+.lg.big{width:76px;height:76px;border-radius:22px;box-shadow:0 14px 30px color-mix(in srgb,#ec2c84 35%,transparent)}
+.mword{font-size:40px;font-weight:600;letter-spacing:-.045em;line-height:1}
+.mtag{font-size:15px;color:var(--mut)}
+.mrow{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
+.mks{display:flex;align-items:center;gap:8px;height:52px;padding:0 16px;border-radius:16px;background:var(--card);border:1px solid var(--rule);font-weight:700;font-size:16px;flex:none}
+.mks svg{color:var(--blue)}
+.flow{width:46px;height:3px;border-radius:2px;flex:none;background:linear-gradient(90deg,var(--blue) 50%,transparent 0) 0 0/10px 3px;animation:fin .4s ease var(--d,0s) both,fflow .5s linear infinite}
+@keyframes fflow{to{background-position:10px 0}}
+.mbadge{position:absolute;top:-10px;right:-8px;background:var(--red);color:#fff;font-weight:700;font-size:12px;border-radius:999px;padding:3px 9px}
+.mck{list-style:none;margin:8px 0 0;padding:8px 0 0;border-top:1px solid var(--rule);display:grid;gap:8px}
+.mck li{display:flex;gap:8px;align-items:center;font-size:13px}
+.mck .ic{width:18px;height:18px;flex:none}
+.mwarn{background:var(--redp);color:var(--red);border-radius:10px;padding:7px 12px;font-size:12px;font-weight:600;margin-top:10px;text-align:center}
+.mgrp{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);padding:2px 0 4px}
+.mdash{display:grid;grid-template-columns:1.3fr 1fr;gap:10px;width:100%}
+.mbars{display:flex;align-items:flex-end;gap:8px;height:110px;padding-top:8px}
+.mbar{flex:1;border-radius:5px 5px 0 0;border-top:2px solid var(--blue);background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--blue) 50%,transparent) 0 2px,transparent 2px 6px);transform-origin:bottom;animation:fgrow .8s cubic-bezier(.2,.8,.2,1) var(--d,0s) both}
+.mbar.s{background:var(--blue)}
+@keyframes fgrow{from{transform:scaleY(0)}to{transform:none}}
+.mdraw{stroke-dasharray:300;stroke-dashoffset:300;animation:fdraw 1.3s ease var(--d,0s) forwards}
+@keyframes fdraw{to{stroke-dashoffset:0}}
+.mgr{border-radius:16px;color:#fff;padding:10px 14px;display:flex;flex-direction:column;justify-content:flex-end;min-height:96px}
+.mgr b{font-size:34px;font-weight:500;letter-spacing:-.04em;line-height:1}
+.mgr span{font-size:11px}
+.mlab{font-size:12px;font-weight:600;margin-bottom:2px}
+.mstep{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--rule);border-radius:999px;padding:6px 14px 6px 6px;font-weight:600;font-size:13px}
+.mstep i{width:24px;height:24px;border-radius:50%;background:var(--btn);color:var(--btnink);display:grid;place-items:center;font-style:normal;font-size:12px}
+.mopt{display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;align-items:start;width:100%;padding:11px 14px;border:1.5px solid var(--rule);border-radius:14px;background:var(--card)}
+.mopt b{font-size:14px;display:flex;gap:6px;align-items:center}
+.mopt small{display:block;font-size:12px;color:var(--mut)}
+.mrad{width:18px;height:18px;border-radius:50%;border:2px solid var(--rule);display:grid;place-items:center;margin-top:1px}
+.mrad i{width:8px;height:8px;border-radius:50%;background:var(--blue);animation:fpop .3s ease var(--t,1.4s) both}
+.mopt.selA{animation:fsel .3s ease var(--t,1.4s) both}
+@keyframes fsel{to{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 7%,var(--card))}}
+.mslot{display:flex;align-items:center;gap:8px;height:38px;padding:0 10px;border:1px dashed color-mix(in srgb,var(--mut) 55%,transparent);border-radius:10px;margin-bottom:8px}
+.mfile{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;background:var(--bluep);color:var(--blue);border-radius:8px;padding:4px 8px;animation:ffly .6s cubic-bezier(.2,.8,.2,1) var(--d,0s) both}
+@keyframes ffly{from{opacity:0;transform:translate(-30px,-18px) rotate(-6deg)}to{opacity:1;transform:none}}
+.mslot .ic{width:18px;height:18px;margin-left:auto}
+.mpw{display:flex;align-items:center;height:38px;padding:0 10px;border:1px solid var(--rule);border-radius:10px;font-size:16px;letter-spacing:.15em}
+.typ{display:inline-block;overflow:hidden;white-space:nowrap;width:0;animation:ftype 1s steps(8) var(--d,0s) forwards}
+@keyframes ftype{to{width:8.6ch}}
+.mseg{display:flex;gap:6px;margin-top:10px}
+.mseg span{font-size:12px;padding:6px 12px;border-radius:999px;border:1px solid var(--rule)}
+.mseg span:first-child{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+.mpg{list-style:none;margin:0;padding:0;display:grid;gap:12px;width:290px}
+.mpg li{display:flex;align-items:center;gap:10px;font-size:13px}
+.mpi{position:relative;width:20px;height:20px;flex:none}
+.mpi>*{position:absolute;inset:0;border-radius:50%}
+.mpi .sn{border:2px solid var(--blue);border-top-color:transparent;animation:sp .8s linear infinite,fout .2s ease var(--t,1s) forwards}
+.mpi .ck{background:var(--green);color:#fff;display:grid;place-items:center;animation:fpop .35s cubic-bezier(.2,1.4,.4,1) var(--t,1s) both}
+.mdone{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:600}
+.mdone .ic2{width:44px;height:44px;margin:0}
+.fl{white-space:nowrap}
+@media (max-width:1360px){.fl{display:none}#fbtn{padding:0;width:44px;justify-content:center}.top{gap:12px}}
+@media (max-width:700px){dialog.film{padding:0}.fw{width:100%;height:100%;max-height:100dvh;border-radius:0;border:0;padding:max(12px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));align-content:start}.stage{aspect-ratio:1/1;max-height:46vh}.cap h2{font-size:20px}.fchap{margin-left:0;width:100%}.fchap button{flex:1}}
+@media (prefers-reduced-motion:reduce){.cv *,.cv{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}}
+@media (max-width:760px){.gw{grid-template-columns:minmax(0,1fr);padding:12px}.gp{order:-1;min-height:0;padding:24px;border-radius:22px}.gp ul{display:none}.gp h2{font-size:26px;margin:0}.gf{padding:8px 4px 24px}.gh{margin-top:20px}}
+@media (max-width:1000px){.g1{grid-template-columns:minmax(0,1fr)}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.grad{grid-column:1/-1}}
+@media (max-width:700px){
+body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+.top{gap:10px;padding-top:max(14px,env(safe-area-inset-top))}
+.firm span:last-child,.wm{display:none}
+.firm{padding:2px}
+.nav{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:15;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-radius:24px;padding:6px}
+.nb{flex-direction:column;justify-content:center;gap:2px;min-height:54px;padding:0 1px;font-size:12px;letter-spacing:-.01em;border-radius:18px}
+.nb svg{display:block}
+.nb .bd{position:absolute;top:3px;left:calc(50% + 6px)}
+.g2{grid-template-columns:minmax(0,1fr)}
+.card{padding:16px;border-radius:20px}
+.qs{flex-wrap:nowrap;overflow-x:auto;margin:10px -14px 0;padding:0 14px;scrollbar-width:none}
+.qc{flex:none}
+.pipe{grid-template-columns:repeat(5,minmax(128px,1fr));overflow-x:auto;scroll-snap-type:x mandatory;margin:14px -16px 0;padding:0 16px;scrollbar-width:none}
+.pc{scroll-snap-align:start}
+.pbar{height:130px}
+.qa{display:none}
+.rw.pay{flex-wrap:wrap}
+.rw.pay .qa{display:flex;width:100%;padding:0 6px 12px 58px;margin-top:-6px}
+.toast{bottom:calc(96px + env(safe-area-inset-bottom))}
+.sheet{align-items:flex-end;padding:0}
+.sheet .in{border-radius:22px 22px 0 0;padding-bottom:max(20px,env(safe-area-inset-bottom))}
+}
+@media (min-width:701px) and (max-width:1220px){.top{flex-wrap:wrap;row-gap:10px}.nav{order:1;width:100%}.nb{flex:1;justify-content:center}}
+@media (max-width:380px){.top{gap:6px}#sync{display:none}#rf{width:44px;justify-content:center;padding:0}.nb{font-size:11px;letter-spacing:-.03em}.rw.pay .qa{padding-left:6px}.rw.pay .qa .b{flex:1;padding:0 10px}}
+@media (prefers-reduced-motion:reduce){.det,.det.on,.toast,.toast.on,.scrim,.hb,body,.card,.nav,.pill,.tg,.nb{transition:none}.spin svg{animation:none}}
+/* ---------- 3D: wypukłe karty i klawisze, wklęsłe pola; światło z lewej u góry ---------- */
+h1,.gh,.big,.pv,.brand,.mword,.cap h2,.dtop h2,.gp h2,.empty b,.ch h2,.lh h2,.sheet h3{font-family:var(--disp)}
+h1,.gh{font-weight:700;letter-spacing:-.04em}
+.big,.pv,.dial b{font-weight:700;letter-spacing:-.04em}
+.brand{font-weight:700;font-size:22px;letter-spacing:-.045em}
+.wm{line-height:1}
+.lg{background:var(--grad);border-radius:11px;box-shadow:0 6px 14px -4px rgb(31 63 214/.6),inset 0 1.5px 0 rgb(255 255 255/.35),inset 0 -2px 0 rgb(0 0 0/.16)}
+.card{background:var(--face);border:1px solid var(--edge);border-radius:26px;box-shadow:var(--up)}
+.nav{background:var(--soft);border:0;box-shadow:var(--in);padding:5px}
+.nb[aria-current=page]{background:var(--grad);color:#fff;box-shadow:var(--glow)}
+.pill,.tg,.b.sec,.qc,.seg span,.fchap button,.mks,.mstep{background:var(--face);border:0;box-shadow:var(--up3)}
+button.pill:hover,.tg:hover,.b.sec:hover,.qc:hover{background:var(--face);color:var(--blue)}
+button.pill:active,.tg:active,.b.sec:active,.qc:active,.seg span:active,.fchap button:active{box-shadow:var(--in2)}
+.firm:hover{background:var(--face);box-shadow:var(--up3)}
+.b.pri,#fpp,.mb.pri{background:var(--grad);color:#fff;box-shadow:var(--glow)}
+.b.pri:hover{filter:brightness(1.07)}
+.b.dan{background:var(--face);box-shadow:var(--up3)}
+.b:active{transform:translateY(1px)}
+.qc[aria-pressed=true]{background:var(--soft);box-shadow:var(--in2);color:var(--blue)}
+.seg input:checked+span,.fchap button[aria-current=true],.mseg span:first-child,.mstep i{background:var(--grad);color:#fff;box-shadow:var(--glow);border-color:transparent}
+.ask,.checks,.stage,.phq{background:var(--soft);border:0;box-shadow:var(--in)}
+.inp,textarea,.srch input{background:var(--soft);border:1px solid transparent;box-shadow:var(--in)}
+.inp[readonly]{box-shadow:var(--in2)}
+.pbar{padding:0 8px}
+.hb{border:0;border-radius:12px 12px 5px 5px;background:linear-gradient(90deg,light-dark(#d5ddef,#262d47),light-dark(#f6f8ff,#36406a) 42%,light-dark(#c9d3ea,#1f2540));box-shadow:inset 0 2px 0 light-dark(rgb(255 255 255/.8),rgb(255 255 255/.08)),5px 8px 14px -4px var(--shd)}
+.pc.sel .hb{background:linear-gradient(90deg,#2a4fe6,#6b8dff 42%,#1c38c8);box-shadow:inset 0 2px 0 rgb(255 255 255/.35),0 14px 26px -8px rgb(31 63 214/.7)}
+.pc:hover .hb{filter:brightness(1.04)}
+.tip{background:var(--face);border:0;box-shadow:var(--up3)}
+.ln{height:10px;border-radius:5px;background:var(--soft);box-shadow:var(--in2);overflow:visible}
+.ln i{position:relative;border-radius:5px;background:linear-gradient(180deg,rgb(255 255 255/.35),transparent 70%),var(--c)}
+.ln i::after{content:"";position:absolute;right:-7px;top:50%;width:16px;height:16px;margin-top:-8px;border-radius:50%;background:var(--face);box-shadow:2px 3px 6px var(--shd),inset 0 0 0 4px var(--c)}
+.dc i{background:var(--soft);box-shadow:var(--in2)}
+.dc i.g{background:radial-gradient(circle at 35% 30%,#a6f5c6,#22b863 48%,#0b7338);box-shadow:2px 3px 5px var(--shd)}
+.dc i.w{background:radial-gradient(circle at 35% 30%,#ffffff,#bfe9d0 50%,#8fcfaa);box-shadow:2px 3px 5px var(--shd)}
+.dc i.x{background:radial-gradient(circle at 35% 30%,#ffb0a8,#e2372d 50%,#99150e);box-shadow:2px 3px 5px var(--shd)}
+.peak{background:var(--face);border:0;box-shadow:var(--up3)}
+.grad,.gp,.mgr{background:radial-gradient(circle at 90% -10%,rgb(255 255 255/.26),transparent 46%),linear-gradient(150deg,#4b74ff,#2646dc 55%,#1a31ad)}
+.grad{border:0;box-shadow:0 22px 40px -16px rgb(31 63 214/.75),-10px -10px 24px var(--shl)}
+.grad .b{background:#fff;color:#1c38c8;box-shadow:0 8px 16px -6px rgb(8 20 90/.5)}
+.rk{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:4px 0 14px}
+.rk p{margin:12px 0 0;font-size:15px;max-width:15ch}
+.dial{width:136px;height:136px;flex:none;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#fff calc(var(--v)*1%),rgb(255 255 255/.18) 0);box-shadow:0 14px 26px -10px rgb(6 16 80/.6),inset 0 0 0 1px rgb(255 255 255/.15)}
+.dial b{width:100px;height:100px;border-radius:50%;display:grid;place-items:center;font-family:var(--disp);font-size:32px;background:linear-gradient(145deg,#5a7fff,#2443d9);box-shadow:5px 8px 14px rgb(6 16 80/.45),-3px -3px 8px rgb(255 255 255/.16),inset 0 1.5px 0 rgb(255 255 255/.3)}
+.av{background:var(--face);color:var(--avt);box-shadow:var(--up3)}
+.chip{box-shadow:var(--in2)}
+.chip.x,.chip.ok{box-shadow:none}
+.det{border-left:0;box-shadow:-24px 0 48px -16px var(--shd)}
+.accb,.ks,.ban{border-color:transparent;background:var(--face);box-shadow:var(--up3)}
+.accb.warn{border-color:color-mix(in srgb,var(--red) 60%,transparent)}
+.sheet .in,.fw{background:var(--card);border:0;box-shadow:0 30px 60px -20px rgb(6 12 40/.5)}
+.opt{border-color:transparent;background:var(--face);box-shadow:var(--up3)}
+.opt:has(input:checked){border-color:var(--blue);background:var(--soft);box-shadow:var(--in2)}
+.st{height:6px;border-radius:3px;background:var(--soft);box-shadow:var(--in2)}
+.st.on{background:var(--grad);box-shadow:none}
+.fco,.ctl{border-color:transparent;background:var(--face);box-shadow:var(--up2)}
+.ctl.bad{border-color:color-mix(in srgb,var(--red) 45%,transparent)}
+.cbar{background:var(--soft);box-shadow:var(--in2)}
+.prop{border:0;background:var(--soft);box-shadow:var(--in2)}
+.file{background:var(--soft)}
+.qrb{box-shadow:var(--up3)}
+.ic2{background:radial-gradient(circle at 35% 30%,#8ef0b4,#1fb05e 50%,#0b6e36);box-shadow:0 14px 26px -10px rgb(19 154 79/.7),inset 0 2px 0 rgb(255 255 255/.3)}
+.toast{box-shadow:0 18px 36px -12px rgb(6 12 40/.5)}
+.mc{background:var(--face);border:0;box-shadow:var(--up2)}
+.mopt{border-color:transparent;background:var(--face);box-shadow:var(--up3)}
+.lg.big{box-shadow:0 18px 34px -10px rgb(31 63 214/.65),inset 0 2px 0 rgb(255 255 255/.35),inset 0 -3px 0 rgb(0 0 0/.16)}
+.stage{background:radial-gradient(circle at 15% 0%,color-mix(in srgb,#3a63f5 14%,transparent),transparent 55%),var(--soft)}
+.mbar{border:0;border-radius:8px 8px 3px 3px;background:linear-gradient(90deg,light-dark(#d5ddef,#262d47),light-dark(#f6f8ff,#36406a) 42%,light-dark(#c9d3ea,#1f2540));box-shadow:3px 5px 10px -3px var(--shd)}
+.mbar.s{background:linear-gradient(90deg,#2a4fe6,#6b8dff 42%,#1c38c8)}
+.sg i{height:6px;border-radius:3px;background:var(--soft);box-shadow:var(--in2)}
+/* scena 3D na ekranie logowania */
+.g3{flex:1;display:grid;place-items:center;perspective:1000px;min-height:250px;margin-bottom:8px}
+.g3s{position:relative;width:300px;height:250px;transform:rotateX(16deg) rotateY(-20deg) rotateZ(3deg);transform-style:preserve-3d;animation:g3f 7s ease-in-out infinite}
+@keyframes g3f{50%{transform:rotateX(12deg) rotateY(-14deg) rotateZ(2deg) translateY(-8px)}}
+.g3c{position:absolute;border-radius:20px;background:linear-gradient(145deg,#ffffff,#e6ebf3);color:#1b2233;box-shadow:16px 22px 36px rgb(6 16 80/.42),inset 0 1.5px 0 #fff}
+.g3c.a{left:0;top:26px;width:270px;padding:16px 18px;transform:translateZ(0)}
+.g3c.b{left:150px;top:-6px;width:160px;padding:10px 14px;transform:translateZ(60px);font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px}
+.g3c.c{left:-34px;top:214px;width:178px;padding:10px 14px;transform:translateZ(90px);font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px}
+.g3c .r1{display:flex;align-items:center;gap:10px;margin-top:6px}
+.g3c .r1 i{width:36px;height:36px;border-radius:11px;background:linear-gradient(145deg,#ffffff,#e1e7f1);box-shadow:3px 4px 8px rgb(120 135 170/.45),-2px -2px 6px #fff;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:12px;color:#1b3bd1}
+.g3c .r1 b{font-size:14px;display:block}
+.g3c .r1 small{font-size:12px;color:#5b6477}
+.g3c .am3{font:700 26px/1.1 var(--disp);letter-spacing:-.04em;margin:12px 0 10px}
+.g3c .bt3{display:flex;gap:8px}
+.g3c .bt3 span{flex:1;height:34px;border-radius:999px;display:grid;place-items:center;font-size:12px;font-weight:700}
+.g3c .bt3 .p{background:var(--grad);color:#fff;box-shadow:0 8px 14px -6px rgb(31 63 214/.7)}
+.g3c .bt3 .s{background:#eef2f8;color:#b81b12;box-shadow:inset 2px 2px 4px rgb(140 155 185/.5),inset -2px -2px 4px #fff}
+.g3c .ok3{width:26px;height:26px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;background:radial-gradient(circle at 35% 30%,#8ef0b4,#1fb05e 50%,#0b6e36)}
+.g3c .no3{width:26px;height:26px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;background:radial-gradient(circle at 35% 30%,#ffb0a8,#e2372d 50%,#99150e)}
+.gp li{background:rgb(255 255 255/.14);border:1px solid rgb(255 255 255/.24);box-shadow:inset 0 1px 0 rgb(255 255 255/.2)}
+@media (max-width:700px){.nav{background:var(--face);border:1px solid var(--edge);box-shadow:0 16px 34px -12px rgb(6 12 40/.4),var(--up3)}.card{border-radius:22px;box-shadow:var(--up2)}.dial{width:112px;height:112px}.dial b{width:82px;height:82px;font-size:26px}}
+@media (max-width:760px){.g3{display:none}}
+@media (prefers-reduced-motion:reduce){.g3s{animation:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="lg" data-i="logo"></span><span class="wm">invo</span></div>
+  <nav class="nav" aria-label="Sekcje">
+    <button class="nb" data-v="dash" data-i="dash">Przegląd</button>
+    <button class="nb" data-v="inbox" data-i="inbox">Akceptacja<i class="bd" id="b1"></i></button>
+    <button class="nb" data-v="pay" data-i="pay">Płatności<i class="bd" id="b2"></i></button>
+    <button class="nb" data-v="hist" data-i="hist">Historia</button>
+    <button class="nb" data-v="ctl" data-i="ctl">Kontrola<i class="bd" id="b3"></i></button>
+  </nav>
+  <span class="sp"></span>
+  <button class="pill" id="fbtn" data-i="play" aria-label="Jak to działa: film o aplikacji" title="Film: jak działa Invo"><span class="fl">Jak to działa</span></button>
+  <button class="pill" id="rf" aria-label="Pobierz nowe faktury z KSeF"><span id="sync">KSeF</span></button>
+  <button class="tg" id="tg" aria-label="Przełącz motyw"></button>
+  <button class="firm" id="me" aria-label="Konto i połączenie z KSeF"></button>
+</header>
+<div class="tr"><h1 id="ttl">Przegląd</h1><div class="pills" id="tp"></div></div>
+<main class="wrap" id="mn"></main>
+<div class="scrim" id="scr"></div>
+<section class="det" id="det" aria-hidden="true" role="dialog" aria-label="Szczegóły faktury">
+  <div class="dh"><button class="back" id="bk" data-i="back">Wróć</button><span id="dst"></span></div>
+  <div class="db" id="db"></div>
+  <div class="acts" id="acts"></div>
+</section>
+<div class="sheet" id="sh" aria-hidden="true">
+  <div class="in" role="dialog" aria-labelledby="shh">
+    <h3 id="shh">Dlaczego odrzucasz?</h3>
+    <p>Powód zobaczy księgowa przy tej fakturze.</p>
+    <div id="rsn"></div>
+    <button class="b x" id="shx">Anuluj</button>
+  </div>
+</div>
+<div class="sheet" id="cs" aria-hidden="true"><div class="in" role="dialog" aria-labelledby="csh" id="csin"></div></div>
+<div class="sheet" id="acc" aria-hidden="true"><div class="in" role="dialog" aria-labelledby="acch" id="accin"></div></div>
+<section class="gate" id="gate" aria-hidden="true"></section>
+<dialog class="film" id="film" aria-labelledby="fmt">
+  <div class="fw">
+    <div class="fhd"><div class="brand"><span class="lg" data-i="logo"></span><span class="wm">invo</span></div><span class="fch" id="fch"></span><button class="b sec" id="fskip">Pomiń</button></div>
+    <div class="stage" id="stg" aria-hidden="true"></div>
+    <div class="cap" aria-live="polite"><h2 id="fmt"></h2><p id="fsub"></p></div>
+    <div class="segs" id="segs"></div>
+    <div class="fctl"><button class="fb" id="fprev" data-i="prev" aria-label="Poprzednia scena"></button><button class="fb" id="fpp" aria-label="Pauza"></button><button class="fb" id="fnext" data-i="next" aria-label="Następna scena"></button><span class="ft" id="ftm"></span><div class="fchap" id="fchap"></div></div>
+    <div class="fend" id="fend" hidden></div>
+  </div>
+</dialog>
+<div class="toast" id="to" role="status" aria-live="polite"><span id="tt"></span><button id="tu">Cofnij</button></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const KEY='akcept.v1';
+const P={logo:'<circle cx="7.4" cy="6.2" r="1.15" fill="currentColor"/><path d="M7.6 11.2l2.5 6.3L18.4 7"/>',play:'<path d="M8 5.5v13l10.5-6.5z"/>',pause:'<path d="M9 5.5v13M15 5.5v13"/>',prev:'<path d="M17 6l-7 6 7 6M7 6v12"/>',next:'<path d="M7 6l7 6-7 6M17 6v12"/>',again:'<path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v5h5"/>',ref:'<path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/>',dash:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',inbox:'<path d="M3 13h5l1.5 3h5L16 13h5"/><path d="M5.5 5h13L21 13v6H3v-6z"/>',pay:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 15h2"/>',hist:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',back:'<path d="M15 5l-7 7 7 7"/>',ok:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',bad:'<path d="M12 6.5v7M12 17.5h.01"/>',inf:'<path d="M12 11v6M12 7h.01"/>',copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/>',srch:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',plug:'<path d="M9 3v5M15 3v5"/><path d="M6 8h12v3a6 6 0 0 1-12 0z"/><path d="M12 17v4"/>',file:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/>',no:'<path d="M7 7l10 10M17 7L7 17"/>',ctl:'<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/>',dl:'<path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',spark:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.7 1.8 1.8.7-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7z"/>'};
+const ic=(n,s=22,w=2)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
+const pln=new Intl.NumberFormat('pl-PL',{style:'currency',currency:'PLN'});
+const pln0=new Intl.NumberFormat('pl-PL',{style:'currency',currency:'PLN',minimumFractionDigits:0,maximumFractionDigits:0});
+const money=c=>pln.format(c/100);
+const zl0=c=>pln0.format(Math.round(c/100));
+const kz=c=>{const z=c/100;return z>=1000?[(z/1000).toLocaleString('pl-PL',{maximumFractionDigits:1}),'tys. zł']:[Math.round(z).toLocaleString('pl-PL'),'zł']};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate())};
+const ds=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const off=n=>{const d=today();d.setDate(d.getDate()+n);return ds(d)};
+const dd=s=>Math.round((pd(s)-today())/864e5);
+const fdate=s=>pd(s).toLocaleDateString('pl-PL',{day:'numeric',month:'short',year:'numeric'});
+const fshort=s=>pd(s).toLocaleDateString('pl-PL',{day:'numeric',month:'short'});
+const fday=ms=>new Date(ms).toLocaleDateString('pl-PL',{day:'numeric',month:'short'});
+const hm=ms=>{const d=new Date(ms);return `${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const pl=(n,a,b,c)=>n===1?a:(n%10>=2&&n%10<=4&&(n%100<12||n%100>14))?b:c;
+const fak=n=>`${n} ${pl(n,'faktura','faktury','faktur')}`;
+const nipf=n=>`${n.slice(0,3)}-${n.slice(3,6)}-${n.slice(6,8)}-${n.slice(8)}`;
+const short=s=>s.split(/ sp\.| s\.c\./)[0];
+const ini=s=>{const w=short(String(s||'')).split(/[\s-]+/).filter(Boolean);return(w.length>1?w[0][0]+w[1][0]:(w[0]||'?').slice(0,2)).toUpperCase()};
+const av=(s,L)=>`<span class="av${L?' L':''}" style="--p:${[10,15,21][[...s].reduce((h,c)=>h+c.charCodeAt(0),0)%3]}%" aria-hidden="true">${esc(ini(s))}</span>`;
+const hx=(s,n)=>{let h=2166136261,o='';for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);while(o.length<n){h=Math.imul(h^(h>>>13),2246822507)>>>0;o+=h.toString(16).toUpperCase().padStart(8,'0')}return o.slice(0,n)};
+const ago=n=>Date.now()-n*864e5;
+const A={stal:'42 1140 2004 0000 3102 7781 5530',trN:'73 2490 0005 0000 4600 8813 2207',trO:'18 1020 4027 0000 1802 1466 9921',pap:'09 1090 1870 0000 0001 4412 7765',chm:'55 1050 1445 1000 0090 3121 0784',dru:'31 1240 6292 1111 0010 8765 4310',pol:'64 1600 1462 1845 2771 9000 0001',bil:'27 1020 1026 0000 1702 0298 3344',czy:'90 1140 2017 0000 4202 1133 9786',flo:'36 1050 1201 1000 0090 7766 1203',rek:'05 1940 1076 3008 2213 0000 0000',kaw:'12 1090 2590 0000 0001 5566 7788'};
+const CAT={'7811902345':'Materiały','5272960113':'Materiały','9542718356':'Materiały','5862217430':'Transport','6342719805':'Transport','6772381904':'Usługi','8992604417':'Usługi','1132889065':'Usługi','5213670981':'Usługi','6762490358':'Usługi','7010338264':'Marketing'};
+const CC=[['Materiały','var(--blue)'],['Transport','var(--teal)'],['Usługi','var(--violet)'],['Marketing','var(--amber)']];
+const cat=i=>CAT[i.nip]||'Inne';
+const mk=(id,sup,nip,pre,iss,due,acc,wl,items,status='new',x={})=>{const issue=off(iss),d=pd(issue);return{id,sup,nip,num:`${pre}/${pad(d.getMonth()+1)}/${d.getFullYear()}`,ksef:`${nip}-${issue.replace(/-/g,'')}-${hx(id+issue,12)}-${hx(id,2)}`,issue,due:off(due),acc,wl,items,status,mpp:false,note:'',reason:'',at:0,...x}};
+const ST='Stalprofil Hurt sp. z o.o.',T='TransKor Logistyka sp. z o.o.',PA='Papierowo sp. z o.o.',CH='Chmura24 sp. z o.o.',DR='Drukarnia Kolorowa s.c.',BI='Biuro Rachunkowe Bilans s.c.',CZ='Czysto-Serwis sp. z o.o.',FL='Flota-Serwis sp. z o.o.';
+function extra(){return[
+  mk('h6',ST,'7811902345','FV/1102',-40,-26,A.stal,true,[['Pręt żebrowany fi 12, 12 m',200,4000,.23]],'paid',{at:ago(27)}),
+  mk('h16',ST,'7811902345','FV/1037',-75,-61,A.stal,true,[['Blacha stalowa 2 mm, arkusz',60,20000,.23]],'paid',{at:ago(62)}),
+  mk('h7',CH,'6772381904','FVS/341',-64,-59,A.chm,true,[['Serwer VPS 8 GB, abonament miesięczny',1,30000,.23]],'paid',{at:ago(59)}),
+  mk('h8',BI,'1132889065','FV/287',-40,-29,A.bil,true,[['Obsługa księgowa za poprzedni miesiąc',1,60000,.23]],'paid',{at:ago(30)}),
+  mk('h9',BI,'1132889065','FV/262',-70,-59,A.bil,true,[['Obsługa księgowa za poprzedni miesiąc',1,60000,.23]],'paid',{at:ago(60)}),
+  mk('h10',CZ,'5213670981','FV/1391',-41,-36,A.czy,true,[['Sprzątanie biura za poprzedni miesiąc',1,90000,.23]],'paid',{at:ago(37)}),
+  mk('h11',CZ,'5213670981','FV/1333',-71,-66,A.czy,true,[['Sprzątanie biura za poprzedni miesiąc',1,90000,.23]],'paid',{at:ago(67)}),
+  mk('h12',FL,'6342719805','FV/655',-55,-41,A.flo,true,[['Przegląd techniczny, samochód dostawczy',1,120000,.23]],'paid',{at:ago(42)}),
+  mk('h13',PA,'5272960113','FV/5102',-66,-52,A.pap,true,[['Papier ksero A4 80 g, karton 5 ryz',2,8900,.23],['Koperty C4, 250 szt.',1,5800,.23]],'paid',{at:ago(53)}),
+  mk('h14',T,'5862217430','FV/1066',-84,-70,A.trO,true,[['Transport Łódź – Poznań, plandeka 24 t',1,600000,.23]],'paid',{at:ago(71)}),
+  mk('h15',DR,'9542718356','FV/176',-50,-43,A.dru,true,[['Wizytówki, 1000 szt.',2,40000,.23]],'paid',{at:ago(44)})
+]}
+function demo(){
+  return{v:2,added:false,sync:Date.now()-12*6e4,ctl:demoCtl(),inv:[
+    mk('s1',ST,'7811902345','FV/1183',-2,6,A.stal,true,[['Profil stalowy zamknięty 40×40×3 mm, 6 m',120,11250,.23],['Cięcie na wymiar',1,50000,.23],['Transport na budowę',1,100000,.23]],'new',{mpp:true}),
+    mk('s2',T,'5862217430','FV/1207',-1,13,A.trN,false,[['Transport Poznań – Gdańsk, plandeka 24 t',1,980000,.23],['Transport Gdańsk – Łódź, plandeka 24 t',1,400000,.23]]),
+    mk('h2',T,'5862217430','FV/1180',-32,-18,A.trO,true,[['Transport Poznań – Warszawa, plandeka 24 t',1,720000,.23]],'paid',{at:ago(17)}),
+    mk('h2b',T,'5862217430','FV/1121',-63,-49,A.trO,true,[['Transport Wrocław – Poznań, plandeka 24 t',1,610000,.23]],'paid',{at:ago(48)}),
+    mk('s3',PA,'5272960113','FV/5531',-3,12,A.pap,true,[['Papier ksero A4 80 g, karton 5 ryz',4,8900,.23],['Segregator A4 75 mm',10,320,.23]]),
+    mk('h3',PA,'5272960113','FV/5309',-35,-21,A.pap,true,[['Papier ksero A4 80 g, karton 5 ryz',3,8900,.23]],'paid',{at:ago(22)}),
+    mk('s4',CH,'6772381904','FVS/412',-4,1,A.chm,true,[['Serwer VPS 8 GB, abonament miesięczny',1,30000,.23]]),
+    mk('h4',CH,'6772381904','FVS/377',-34,-29,A.chm,true,[['Serwer VPS 8 GB, abonament miesięczny',1,30000,.23]],'paid',{at:ago(29)}),
+    mk('s5',DR,'9542718356','FV/219',0,3,A.dru,true,[['Ulotki A5, kreda 130 g, 5000 szt.',1,150000,.23]]),
+    mk('h5',DR,'9542718356','FV/214',-8,-1,A.dru,true,[['Ulotki A5, kreda 130 g, 5000 szt.',1,150000,.23]],'paid',{at:ago(2)}),
+    mk('s6','Klima-Polar sp. z o.o.','8992604417','FV/88',-16,-2,A.pol,true,[['Przegląd klimatyzacji, 2 jednostki',2,65000,.23],['Uzupełnienie czynnika chłodniczego',1,50000,.23]]),
+    mk('a1',BI,'1132889065','FV/311',-9,2,A.bil,true,[['Obsługa księgowa za poprzedni miesiąc',1,60000,.23]],'ok',{at:ago(1)}),
+    mk('a2',CZ,'5213670981','FV/1450',-10,5,A.czy,true,[['Sprzątanie biura za poprzedni miesiąc',1,90000,.23]],'ok',{at:ago(1.2)}),
+    mk('a3',FL,'6342719805','FV/702',-20,-1,A.flo,true,[['Wymiana opon, samochód dostawczy',1,72000,.23]],'ok',{at:ago(5)}),
+    mk('r1','Reklama Online Max sp. z o.o.','7010338264','FV/9001',-12,2,A.rek,false,[['Pakiet „Wizytówka Premium”, 12 miesięcy',1,149000,.23]],'rej',{at:ago(11),reason:'Nie zamawialiśmy'}),
+    ...extra()
+  ]};
+}
+const demoCtl=()=>[{id:'c1',type:'limit',scope:'cat',target:'Transport',amt:2000000},{id:'c2',type:'price',kw:'Papier ksero',amt:8500},{id:'c3',type:'max',scope:'all',target:'',amt:1500000}];
+const migrate=s=>{if(s.v!==2){const ids=new Set(s.inv.map(i=>i.id));extra().forEach(h=>{if(!ids.has(h.id))s.inv.push(h)});s.v=2}if(!Array.isArray(s.ctl))s.ctl=demoCtl();return s};
+/* kontrola wydatków */
+const inMonth=i=>{const d=pd(i.issue),t=today();return d.getFullYear()===t.getFullYear()&&d.getMonth()===t.getMonth()};
+const inScope=(c,i)=>c.scope==='all'||(c.scope==='cat'&&cat(i)===c.target)||(c.scope==='sup'&&i.sup===c.target);
+const priceHit=(c,i)=>i.items.find(([n,,p])=>n.toLowerCase().includes(c.kw.toLowerCase())&&p>c.amt);
+function evalC(c){
+  if(c.type==='limit'){const L=S.inv.filter(i=>i.status!=='rej'&&inMonth(i)&&inScope(c,i)),done=sg(L.filter(i=>i.status!=='new')),wait=sg(L.filter(i=>i.status==='new'));return{done,wait,tot:done+wait,over:done+wait>c.amt,bad:done+wait>c.amt?L.filter(i=>i.status==='new'):[]}}
+  const bad=S.inv.filter(i=>i.status==='new'&&(c.type==='max'?inScope(c,i)&&tot(i).g>c.amt:!!priceHit(c,i)));return{bad,over:bad.length>0};
+}
+const ctlName=c=>c.type==='price'?`„${c.kw}”`:c.scope==='all'?'Wszystkie wydatki':c.scope==='cat'?c.target:short(c.target);
+const ctlRule=c=>c.type==='limit'?`limit ${zl0(c.amt)} miesięcznie`:c.type==='max'?`maks. ${zl0(c.amt)} za jedną fakturę`:`maks. ${money(c.amt)} netto za sztukę`;
+function ctlFlags(i,f){
+  if(i.status!=='new')return;
+  for(const c of S.ctl||[]){
+    if(c.type==='limit'&&inMonth(i)&&inScope(c,i)){const e=evalC(c);if(e.over)f.push({t:'bad',c:'Limit',h:`Przekroczony limit: ${ctlName(c)}`,s:`W tym miesiącu ${zl0(e.tot)} przy limicie ${zl0(c.amt)}, razem z fakturami czekającymi na akceptację.`})}
+    if(c.type==='max'&&inScope(c,i)&&tot(i).g>c.amt)f.push({t:'bad',c:'Duża kwota',h:`Kwota powyżej ${zl0(c.amt)}`,s:'Ta faktura przekracza kwotę z kontroli wydatków. Sprawdź ją dwa razy.'});
+    if(c.type==='price'){const it=priceHit(c,i);if(it)f.push({t:'bad',c:'Cena',h:`Cena wyższa niż ustalona: ${it[0]}`,s:`${money(it[2])} netto za sztukę, a limit w kontroli to ${money(c.amt)}.`})}
+  }
+}
+const tot=i=>{let n=0,v=0;for(const [,q,p,r] of i.items){const l=Math.round(q*p);n+=l;v+=Math.round(l*r)}return{n,v,g:n+v}};
+const sg=a=>a.reduce((s,i)=>s+tot(i).g,0);
+const find=id=>S.inv.find(i=>i.id===id);
+function flags(i){
+  const t=tot(i),f=[];
+  /* „wcześniejsza” to starsza data albo ta sama data i dodana wcześniej, inaczej duplikat z jednego dnia by umknął */
+  const at=S.inv.indexOf(i),prev=S.inv.filter((o,k)=>o.nip===i.nip&&o.id!==i.id&&(o.issue<i.issue||(o.issue===i.issue&&k<at)));
+  f.push(i.wl?{t:'ok',h:'Konto na białej liście VAT'}:{t:'bad',c:'Spoza białej listy',h:'Konta nie ma na białej liście VAT',s:t.g>1500000?'Kwota przekracza 15 000 zł. Przelew na konto spoza listy może oznaczać utratę kosztu podatkowego. Zapytaj księgową przed zapłatą.':'Poproś dostawcę o konto zgłoszone do urzędu skarbowego.'});
+  if(prev.length&&prev.every(o=>o.acc!==i.acc))f.push({t:'bad',c:'Nowe konto',h:'Nowy numer konta',s:`Inny niż na ${prev.length} ${pl(prev.length,'poprzedniej fakturze','poprzednich fakturach','poprzednich fakturach')}. Potwierdź zmianę telefonicznie, pod numerem, który już znasz.`});
+  else if(prev.length)f.push({t:'ok',h:'Konto zgodne z poprzednimi fakturami',s:`Wcześniejsze faktury od tego dostawcy: ${prev.length}`});
+  else f.push({t:'inf',c:'Nowy dostawca',h:'Pierwsza faktura od tego dostawcy',s:'Sprawdź, czy ktoś w firmie to zamawiał.'});
+  const dup=prev.find(o=>o.status!=='rej'&&tot(o).g===t.g&&Math.round((pd(i.issue)-pd(o.issue))/864e5)<=14);
+  f.push(dup?{t:'bad',c:'Możliwy duplikat',h:'Możliwy duplikat',s:`${dup.num} z ${fdate(dup.issue)} na tę samą kwotę${dup.status==='paid'?', już zapłacona':''}.`}:{t:'ok',h:'Brak podobnych faktur'});
+  if(i.mpp)f.push({t:'inf',c:'MPP',h:'Wymagana podzielona płatność (MPP)',s:`Zapłać przelewem MPP. VAT ${money(t.v)} trafi na rachunek VAT dostawcy.`});
+  ctlFlags(i,f);
+  return f;
+}
+const risky=i=>flags(i).some(x=>x.t==='bad');
+const open2=i=>i.status==='new'||i.status==='ok';
+const dueTxt=s=>{const d=dd(s);return d<0?`${-d} ${pl(-d,'dzień','dni','dni')} po terminie`:d===0?'termin dziś':d===1?'termin jutro':`za ${d} dni`};
+const STL={new:'Czeka na decyzję',ok:'Zatwierdzona',paid:'Zapłacona',rej:'Odrzucona'};
+const stChip=s=>`<span class="chip${s==='rej'?' x':s==='paid'?' ok':''}">${STL[s]}</span>`;
+let S,view='dash',filt='risk',ansK=0,cur=null,undo=null,tm=0,qv='',wro=null;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const load=()=>{try{const s=JSON.parse(localStorage.getItem(KEY));return s&&Array.isArray(s.inv)?s:null}catch(e){return null}};
+function chipsFor(i){
+  if(!open2(i))return stChip(i.status);
+  const f=flags(i),b=f.filter(x=>x.t==='bad');
+  if(b.length)return `<span class="chip x">${esc(b[0].c)}${b.length>1?` +${b.length-1}`:''}</span>`;
+  const n=f.find(x=>x.c);return n?`<span class="chip">${esc(n.c)}</span>`:'';
+}
+const metaFor=i=>open2(i)?`<span class="me${dd(i.due)<0?' late':''}">${esc(dueTxt(i.due))} · ${esc(i.num)}</span>`:`<span class="me">${esc(fday(i.at))} · ${esc(i.num)}</span>`;
+const qaFor=i=>i.status==='new'?`<button class="b dan" data-rej="${esc(i.id)}">Odrzuć</button><button class="b pri" data-ok="${esc(i.id)}">${ic('ok',16)}Zatwierdź</button>`:i.status==='ok'?`<button class="b sec" data-copy="${esc(i.id)}">${ic('copy',16)}Dane przelewu</button><button class="b pri" data-paid="${esc(i.id)}">${ic('ok',16)}Zapłacona</button>`:'';
+const row=(i,cls='')=>`<div class="rw${cls}"><button class="ro" data-id="${esc(i.id)}">${av(i.sup)}<span class="nm">${esc(i.sup)}</span><span class="am">${money(tot(i).g)}</span>${metaFor(i)}<span class="chips">${chipsFor(i)}</span></button>${qaFor(i)?`<div class="qa">${qaFor(i)}</div>`:''}</div>`;
+const byDue=(a,b)=>a.due<b.due?-1:1;
+const empty=(h,t,btn='')=>`<div class="empty"><b>${h}</b>${t}${btn?`<br>${btn}`:''}</div>`;
+const Q=[
+  ['Co zapłacić w tym tygodniu?',()=>{const L=S.inv.filter(i=>open2(i)&&dd(i.due)<=7).sort(byDue);if(!L.length)return 'W ciągu 7 dni nie masz żadnych terminów.';return `W ciągu 7 dni masz do zapłaty <mark>${zl0(sg(L))}</mark>, ${fak(L.length)}. Najpilniejsza: ${esc(short(L[0].sup))}, ${esc(dueTxt(L[0].due))}.`}],
+  ['Kto zmienił numer konta?',()=>{const L=S.inv.filter(i=>open2(i)&&flags(i).some(x=>x.c==='Nowe konto'));return L.length?`Nowe konto podał: <mark>${L.map(i=>esc(short(i.sup))).join(', ')}</mark>. Potwierdź zmianę telefonicznie przed przelewem.`:'Żaden dostawca nie zmienił ostatnio konta.'}],
+  ['Ile poszło na transport?',()=>{const L=S.inv.filter(i=>i.status!=='rej'&&cat(i)==='Transport'&&-dd(i.issue)<30);return `Transport w ostatnich 30 dniach: <mark>${zl0(sg(L))}</mark>, ${fak(L.length)}.`}],
+  ['Największy dostawca?',()=>{const m={};S.inv.filter(i=>i.status!=='rej'&&-dd(i.issue)<90).forEach(i=>{m[i.sup]=(m[i.sup]||0)+tot(i).g});const e=Object.entries(m).sort((a,b)=>b[1]-a[1])[0];return e?`Najwięcej w 90 dni: <mark>${esc(short(e[0]))}</mark>, ${zl0(e[1])}.`:'Brak faktur z ostatnich 90 dni.'}]
+];
+function stages(){
+  const N=S.inv.filter(i=>i.status==='new'),rec=s=>S.inv.filter(i=>i.status===s&&Date.now()-i.at<30*864e5);
+  return [['new','Nowe z KSeF',N],['risk','Do sprawdzenia',N.filter(risky)],['ok','Zatwierdzone',S.inv.filter(i=>i.status==='ok')],['paid','Zapłacone, 30 dni',rec('paid')],['rej','Odrzucone, 30 dni',rec('rej')]];
+}
+function weeks(){return Array.from({length:12},(_,j)=>{const k=11-j;return{v:sg(S.inv.filter(i=>i.status!=='rej'&&-dd(i.issue)>=7*k&&-dd(i.issue)<7*k+7)),start:off(-7*k-6)}})}
+function dash(){
+  const G=stages(),N=G[0][2],R=G[1][2],mx=Math.max(1,...G.map(g=>sg(g[2])));
+  const pipe=G.map(([k,l,a])=>{const v=sg(a),[n,u]=kz(v),h=v?Math.max(4,v/mx*100):0,on=k===filt;
+    return `<button class="pc${on?' sel':''}" data-f="${k}" aria-pressed="${on}"><span class="pl">${l}</span><span class="pv">${n} <small>${u}</small></span><span class="pbar">${on?`<span class="tip" style="bottom:calc(${Math.min(h,74)}% + 8px)">${fak(a.length)}${k==='risk'&&sg(N)?` · ${Math.round(v/sg(N)*100)}% kwoty`:''}</span>`:''}<span class="hb" style="height:${h}%"></span></span></button>`}).join('');
+  const W30=S.inv.filter(i=>i.status!=='rej'&&-dd(i.issue)>=0&&-dd(i.issue)<30),s30=sg(W30),p30=sg(S.inv.filter(i=>i.status!=='rej'&&-dd(i.issue)>=30&&-dd(i.issue)<60)),chg=p30?Math.round((s30-p30)/p30*100):null;
+  const D=Array.from({length:14},(_,k)=>S.inv.filter(i=>open2(i)&&dd(i.due)===k)),od=S.inv.filter(i=>open2(i)&&dd(i.due)<0),all=[...od,...D.flat()],bi=D.reduce((b,a,k)=>a.length>D[b].length?k:b,0),[dn,du]=kz(sg(all));
+  const pct=sg(N)?Math.round(sg(R)/sg(N)*100):0;
+  const [lab,list]=G.find(g=>g[0]===filt).slice(1);
+  return `<div class="g1">
+  <section class="card"><div class="ch"><h2>Faktury w obiegu</h2><span class="mt">Wybierz etap, aby zobaczyć faktury</span></div><div class="pipe">${pipe}</div>
+  <div class="ask"><div class="aq">${ic('spark',20)}<span id="ans">${Q[ansK][1]()}</span></div><div class="qs">${Q.map((q,k)=>`<button class="qc" data-q="${k}" aria-pressed="${k===ansK}">${q[0]}</button>`).join('')}</div></div></section>
+  <section class="card"><div class="ch"><h2>Wydatki z 30 dni</h2><span class="mt">brutto</span></div><div class="big">${zl0(s30)}</div><div class="chg">${chg===null?'Brak danych do porównania':`<b>${chg>0?'+':''}${chg}%</b> wobec poprzednich 30 dni`}</div>
+  <div class="cats">${CC.map(([n,c])=>{const v=sg(W30.filter(i=>cat(i)===n));return v?`<div class="cat"><span>${n}</span><b>${zl0(v)}</b><span class="ln"><i style="width:${(v/s30*100).toFixed(1)}%;--c:${c}"></i></span></div>`:''}).join('')}</div></section>
+  </div><div class="g2">
+  <section class="card"><div class="ch"><h2>Wydatki tygodniowo</h2><span class="mt">ostatnie 12 tygodni</span></div><div class="fig" id="wk" role="img" aria-label="Wydatki w kolejnych tygodniach"></div></section>
+  <section class="card"><div class="ch"><h2>Terminy płatności</h2><span class="mt">najbliższe 14 dni</span></div><div class="dhead"><div class="big">${dn} <small>${du}</small></div><div class="dside"><b>${fak(all.length)}</b>${od.length?`<span class="late">${od.length} po terminie</span>`:'wszystkie w terminie'}</div></div>
+  <div class="dots">${D[bi].length?`<span class="peak" style="left:${Math.min(80,Math.max(20,(bi+.5)/14*100)).toFixed(1)}%">Najwięcej: ${esc(fshort(off(bi)))}</span>`:''}${D.map(a=>`<div class="dc">${Array.from({length:5},(_,r)=>{const i=a[r];return `<i class="${i?(i.status==='ok'?'g':risky(i)?'x':'w'):''}"></i>`}).join('')}</div>`).join('')}</div>
+  <div class="dl"><span>dziś</span><span>${esc(fshort(off(13)))}</span></div><div class="key"><span><i style="background:var(--green)"></i>zatwierdzone</span><span><i style="background:color-mix(in srgb,var(--green) 45%,var(--card))"></i>czeka</span><span><i style="background:var(--red)"></i>do sprawdzenia</span></div></section>
+  <section class="card grad"><div class="rk"><div><span class="tag">Ryzyko</span><p>kwoty nowych faktur ma ostrzeżenie</p></div><div class="dial" style="--v:${pct}" role="img" aria-label="${pct}% kwoty nowych faktur ma ostrzeżenie"><b>${pct}%</b></div></div><ul>${R.map(i=>`<li>${esc(short(i.sup))}: ${esc(flags(i).filter(x=>x.t==='bad').map(x=>x.c.toLowerCase()).join(', '))}</li>`).join('')||'<li>Brak ostrzeżeń.</li>'}</ul>${R.length?'<button class="b" id="showR">Pokaż te faktury</button>':''}</section>
+  </div>
+  <section class="card" id="lst"><div class="lh"><h2>${lab}</h2><span class="mt">${fak(list.length)} · ${zl0(sg(list))}</span></div>${list.length?[...list].sort((a,b)=>open2(a)?byDue(a,b):b.at-a.at).map(i=>row(i)).join(''):empty('Pusto','Na tym etapie nie ma teraz żadnych faktur.')}</section>`;
+}
+function inbox(){
+  const L=S.inv.filter(i=>i.status==='new').sort(byDue);
+  return `<section class="card"><div class="lh"><h2>Czekają na Twoją decyzję</h2><span class="mt">według terminu płatności</span></div>${L.length?L.map(i=>row(i)).join(''):empty('Wszystko zatwierdzone','Nowe faktury pojawią się tutaj po pobraniu z KSeF.',`<button class="b sec" id="rf2">${ic('ref',18)}Pobierz z KSeF</button>`)}</section>`;
+}
+function pay(){
+  const L=S.inv.filter(i=>i.status==='ok').sort(byDue);
+  if(!L.length)return `<section class="card">${empty('Nic do zapłaty','Zatwierdzone faktury trafią tutaj, posortowane według terminu.')}</section>`;
+  const G=[['Po terminie',i=>dd(i.due)<0],['W ciągu 7 dni',i=>dd(i.due)>=0&&dd(i.due)<=7],['Później',i=>dd(i.due)>7]];
+  return `<section class="card"><div class="lh"><h2>Zatwierdzone do zapłaty</h2><span class="mt">${fak(L.length)} · ${zl0(sg(L))}</span></div>${G.map(([h,fn])=>{const g=L.filter(fn);return g.length?`<div class="grp">${h}</div>${g.map(i=>row(i,' pay')).join('')}`:''}).join('')}</section>`;
+}
+function histRows(){
+  const q=qv.trim().toLowerCase(),qd=q.replace(/[\s-]/g,''),isNip=/^\d{3,}$/.test(qd);
+  const L=S.inv.filter(i=>i.status!=='new'&&(!q||`${i.sup} ${i.num} ${i.nip}`.toLowerCase().includes(q)||(isNip&&i.nip.includes(qd)))).sort((a,b)=>b.at-a.at);
+  return L.length?L.map(i=>row(i)).join(''):empty('Brak wyników','Spróbuj nazwy dostawcy, numeru faktury albo NIP.');
+}
+function hist(){
+  return `<section class="card"><div class="srch">${ic('srch',20)}<input id="q" type="search" placeholder="Szukaj dostawcy, numeru, NIP" value="${esc(qv)}" aria-label="Szukaj w historii"></div><div id="hl">${histRows()}</div><div class="foot">Dane przykładowe. W prototypie połączenie z KSeF jest symulowane, a z bankiem nie ma połączenia.<button class="b sec" id="rs">Przywróć dane przykładowe</button></div></section>`;
+}
+function drawWk(){
+  const s=$('#wk');if(!s)return;
+  const W=s.clientWidth,H=s.clientHeight,wk=weeks(),n=wk.length,mx=Math.max(1,...wk.map(w=>w.v)),t=46,b=26,X=k=>10+k*(W-20)/(n-1),Y=v=>H-b-v/mx*(H-t-b),cl=y=>Math.min(H-b,Math.max(t-12,y));
+  const P=wk.map((w,k)=>[X(k),Y(w.v)]),f=v=>v.toFixed(1);
+  let d=`M${f(P[0][0])} ${f(P[0][1])}`;
+  for(let k=0;k<n-1;k++){const p0=P[Math.max(0,k-1)],p1=P[k],p2=P[k+1],p3=P[Math.min(n-1,k+2)];
+    d+=` C${f(p1[0]+(p2[0]-p0[0])/6)} ${f(cl(p1[1]+(p2[1]-p0[1])/6))} ${f(p2[0]-(p3[0]-p1[0])/6)} ${f(cl(p2[1]-(p3[1]-p1[1])/6))} ${f(p2[0])} ${f(p2[1])}`}
+  const mi=wk.reduce((q,w,k)=>w.v>wk[q].v?k:q,0),[cx,cy]=P[mi],lab=kz(wk[mi].v).join(' '),tw=lab.length*7.6+18,bx=Math.min(Math.max(cx-tw/2,0),W-tw);
+  s.innerHTML=`<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs><linearGradient id="wkf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--blue);stop-opacity:.34"/><stop offset="1" style="stop-color:var(--blue);stop-opacity:0"/></linearGradient><filter id="wks" x="-10%" y="-30%" width="120%" height="160%"><feGaussianBlur stdDeviation="5"/></filter></defs>
+  <line x1="0" x2="${W}" y1="${H-b}" y2="${H-b}" style="stroke:var(--rule)"/>
+  <path d="${d} L${f(P[n-1][0])} ${H-b} L${f(P[0][0])} ${H-b}Z" fill="url(#wkf)"/>
+  <path d="${d}" transform="translate(0 8)" filter="url(#wks)" style="fill:none;stroke:var(--blue);stroke-opacity:.45;stroke-width:5"/>
+  <path d="${d}" style="fill:none;stroke:var(--blue);stroke-width:3.5;stroke-linecap:round"/>
+  <circle cx="${f(cx)}" cy="${f(cy+3)}" r="11" filter="url(#wks)" style="fill:var(--shd)"/>
+  <circle cx="${f(cx)}" cy="${f(cy)}" r="10" style="fill:var(--card)"/><circle cx="${f(cx)}" cy="${f(cy)}" r="5" style="fill:var(--blue)"/>
+  <rect x="${f(bx)}" y="${f(cy-42)}" width="${f(tw)}" height="24" rx="12" style="fill:var(--card);stroke:var(--rule)"/>
+  <text x="${f(bx+tw/2)}" y="${f(cy-25)}" text-anchor="middle" style="font:600 13px Geist,system-ui,sans-serif;fill:var(--ink)">${esc(lab)}</text>
+  <text x="0" y="${H-6}" style="font:13px Geist,system-ui,sans-serif;fill:var(--mut)">od ${esc(fshort(wk[0].start))}</text>
+  <text x="${W}" y="${H-6}" text-anchor="end" style="font:13px Geist,system-ui,sans-serif;fill:var(--mut)">ten tydzień</text></svg>`;
+}
+function detail(){
+  const i=find(cur);if(!i)return close();
+  const t=tot(i),f=flags(i),d=dd(i.due),live=open2(i);
+  $('#dst').innerHTML=stChip(i.status);
+  $('#db').innerHTML=`<div class="dtop">${av(i.sup,1)}<div><h2>${esc(i.sup)}</h2><div class="mt">NIP ${esc(nipf(i.nip))} · ${esc(cat(i))}</div></div></div><div class="big">${money(t.g)}</div><div class="mt">netto ${money(t.n)} · VAT ${money(t.v)}</div><p class="due${live&&d<0?' late':''}">Termin płatności: ${esc(fdate(i.due))}${live?`, ${esc(dueTxt(i.due))}`:''}</p>
+  <ul class="checks">${f.map(c=>`<li><span class="ic ${c.t}">${ic(c.t,14,3)}</span><div><span class="${c.t==='bad'?'bt':''}">${esc(c.h)}</span>${c.s?`<small>${esc(c.s)}</small>`:''}</div></li>`).join('')}</ul>
+  <div class="accb${f.some(c=>c.c==='Spoza białej listy'||c.c==='Nowe konto')?' warn':''}"><div class="mt">Numer konta do przelewu</div><div class="accn">${esc(i.acc)}</div><button class="ib" data-copyacc="${esc(i.id)}" aria-label="Kopiuj numer konta">${ic('copy',20)}</button></div>
+  <dl class="kv"><dt>Numer faktury</dt><dd>${esc(i.num)}</dd><dt>Numer KSeF</dt><dd>${esc(i.ksef)}</dd><dt>Wystawiona</dt><dd>${esc(fdate(i.issue))}</dd>${i.reason?`<dt>Powód odrzucenia</dt><dd>${esc(i.reason)}</dd>`:''}</dl>
+  <table class="it"><thead><tr><th>Pozycja</th><th class="n">Ilość</th><th class="n">Netto</th></tr></thead><tbody>${i.items.map(([n,q,p])=>`<tr><td>${esc(n)}</td><td class="n">${q}</td><td class="n">${money(Math.round(q*p))}</td></tr>`).join('')}</tbody></table>
+  ${live?`<label class="l" for="nt">Pytanie lub uwaga dla księgowej</label><textarea id="nt" placeholder="Np. czy to koszt tego miesiąca?">${esc(i.note)}</textarea><p class="hint">Zapisuje się przy fakturze.</p>`:i.note?`<p class="l">Uwaga dla księgowej</p><p>${esc(i.note)}</p>`:''}`;
+  $('#acts').innerHTML=i.status==='new'?`<button class="b dan" data-rej="${esc(i.id)}">Odrzuć</button><button class="b pri" data-ok="${esc(i.id)}">${ic('ok',20)}Zatwierdź</button>`
+    :i.status==='ok'?`<button class="b sec" data-copy="${esc(i.id)}">${ic('copy',18)}Przelew</button><button class="b pri" data-paid="${esc(i.id)}">${ic('ok',20)}Zapłacona</button>`
+    :i.status==='paid'?`<button class="b sec w" id="unp">Oznacz jako niezapłaconą</button>`:`<button class="b sec w" id="rst">Przywróć do akceptacji</button>`;
+}
+/* ---------- widok Kontrola + AI ---------- */
+let SMP=null,SMPimg=false,AI={q:'',img:null,busy:false,err:'',props:null,note:'',ac:null},ce=null;
+const AMT_L={limit:'Limit miesięczny brutto (zł)',max:'Maksymalna kwota jednej faktury brutto (zł)',price:'Maksymalna cena netto za sztukę (zł)'};
+const SUPS=()=>[...new Set(S.inv.map(i=>i.sup))].sort((a,b)=>a.localeCompare(b,'pl'));
+const CATN=()=>CC.map(c=>c[0]);
+function ctlRow(c){
+  const e=evalC(c);let body;
+  if(c.type==='limit'){const p=x=>Math.min(100,x/Math.max(c.amt,1)*100),pd1=p(e.done),pw=Math.max(0,Math.min(100-pd1,p(e.wait)));
+    body=`<div class="cbar${e.over?' over':''}" role="img" aria-label="${esc(`Wydano ${zl0(e.tot)} z ${zl0(c.amt)}`)}"><i style="width:${pd1.toFixed(1)}%"></i><i class="w" style="width:${pw.toFixed(1)}%"></i></div><div class="cfx"><span>${zl0(e.done)} wydane${e.wait?` + ${zl0(e.wait)} czeka`:''}</span><b>${e.over?`Ponad limit o ${zl0(e.tot-c.amt)}`:`Zostało ${zl0(c.amt-e.tot)}`}</b></div>`}
+  else body=e.bad.length?`<div class="cv2">${e.bad.map(i=>`<button class="chip x" data-id="${esc(i.id)}">${esc(short(i.sup))} · ${c.type==='price'?money(priceHit(c,i)[2]):zl0(tot(i).g)}</button>`).join('')}</div>`:`<div class="cok">${ic('ok',16,3)}Nowe faktury w normie</div>`;
+  return `<div class="ctl${e.over?' bad':''}"><div class="cth"><div><b>${esc(ctlName(c))}</b><span class="mt">${esc(ctlRule(c))}</span></div><button class="ib" data-ce="${esc(c.id)}" aria-label="Edytuj kontrolę: ${esc(ctlName(c))}">${ic('edit',18)}</button></div>${body}</div>`;
+}
+function aiOut(){
+  if(AI.busy)return `<div class="aiw"><span class="spn"></span><span>AI ${AI.img?'czyta zdjęcie i ':''}uzupełnia kontrole…</span><button class="b x" id="aistop">Przerwij</button></div>`;
+  if(AI.err)return `<p class="err">${esc(AI.err)}</p>`;
+  if(!AI.props)return '';
+  if(!AI.props.length)return `${wn(esc(AI.note||'AI nie znalazło nic do kontroli. Napisz konkretniej: czego dotyczy i jaka kwota.'))}`;
+  return `<div class="props">${AI.note?`<p class="mt" style="margin:0">${esc(AI.note)}</p>`:''}${AI.props.map((c,k)=>`<label class="prop"><input type="checkbox" data-pk="${k}" checked><span><b>${esc(ctlName(c))}</b>: ${esc(ctlRule(c))}${c.why?`<small>${esc(c.why)}</small>`:''}</span><button type="button" class="b x" data-pe="${k}">Popraw</button></label>`).join('')}<div class="aib"><button class="b sec" id="aino">Odrzuć</button><button class="b pri" id="aiadd">Dodaj zaznaczone</button></div></div>`;
+}
+function aiCard(){
+  if(!SMP)return '';
+  return `<section class="card aic"><div class="ch"><h2>${ic('spark',20)}Co mam pilnować?</h2></div><span class="mt">Napisz własnymi słowami${SMPimg?' albo pokaż zdjęcie cennika, umowy lub budżetu':''}. AI uzupełni kontrole, a Ty je zatwierdzisz.</span>
+  <textarea class="inp" id="aiq" rows="3" aria-label="Co mam pilnować" placeholder="Np. na transport maks. 15 tys. zł miesięcznie, papier ksero nie drożej niż 85 zł za karton">${esc(AI.q)}</textarea>
+  <div class="aib">${SMPimg?`<label class="b sec file2">${ic('file',18)}<span>${AI.img?esc(AI.img.name):'Dodaj zdjęcie'}</span><input type="file" id="aif" accept="image/*"></label>${AI.img?'<button class="b x" id="aifx">Usuń zdjęcie</button>':''}`:''}<span class="sp"></span><button class="b sec" id="aisug"${AI.busy?' disabled':''}>Zaproponuj sam</button><button class="b pri" id="aigo"${AI.busy?' disabled':''}>${ic('spark',18)}Uzupełnij</button></div>
+  <div id="aiout" aria-live="polite">${aiOut()}</div></section>`;
+}
+const paintAI=(all)=>{if(view!=='ctl')return;if(all){const c=$('.aic');if(c)c.outerHTML=aiCard();else render()}else{const o=$('#aiout');if(o)o.innerHTML=aiOut()}};
+function ctlv(){
+  const C=S.ctl;
+  return `${aiCard()}<section class="card"><div class="lh"><h2>Twoje kontrole</h2><span class="mt">sprawdzają nowe faktury przed akceptacją</span></div>${C.length?`<div class="ctls">${C.map(ctlRow).join('')}</div>`:empty('Brak kontroli',SMP?'Napisz wyżej, co mam pilnować, albo dodaj kontrolę ręcznie.':'Dodaj pierwszą kontrolę, np. miesięczny limit na transport.')}<div class="foot"><span>Przekroczenie widać na fakturze i na etapie „Do sprawdzenia”.</span><button class="b sec" id="cadd">+ Dodaj ręcznie</button></div></section>`;
+}
+/* AI: opis lub zdjęcie → kontrole */
+const AI_RULES=`Jesteś asystentem kontroli wydatków w polskiej firmie. Zamieniasz opis użytkownika lub zdjęcie (cennik, umowa, budżet) na kontrole wydatków. Dozwolone typy:
+- "limit": miesięczny limit wydatków brutto. scope: "all" (wszystkie wydatki), "cat" (kategoria; target = dokładnie jedna nazwa z listy categories) albo "sup" (dostawca; target = dokładnie jedna nazwa z listy suppliers).
+- "max": maksymalna kwota brutto jednej faktury; scope i target jak wyżej.
+- "price": maksymalna cena netto za sztukę pozycji, której nazwa zawiera keyword (krótko, np. "Papier ksero").
+Kwoty podawaj w złotych jako liczby w amount_pln. Nie wymyślaj kwot, których nie ma w opisie ani na zdjęciu, chyba że użytkownik prosi o propozycję na podstawie danych. Czego nie da się zamienić na kontrolę, opisz krótko w note.
+Odpowiedz wyłącznie JSON bez komentarzy: {"controls":[{"type":"limit|max|price","scope":"all|cat|sup","target":"","keyword":"","amount_pln":0,"why":"jedno krótkie zdanie po polsku"}],"note":"krótko po polsku albo pusty tekst"}`;
+function aiData(){
+  const L=S.inv.filter(i=>i.status!=='rej'&&-dd(i.issue)<90),by=(fn)=>{const m={};L.forEach(i=>{const k=fn(i);m[k]=Math.round(((m[k]||0)+tot(i).g/100)*100)/100});return m};
+  const items={};L.forEach(i=>i.items.forEach(([n,,p])=>{items[n]=p/100}));
+  return{categories:CATN(),suppliers:SUPS(),spend_last_90_days_pln_by_category:by(cat),spend_last_90_days_pln_by_supplier:by(i=>i.sup),last_unit_net_prices_pln:items,existing_controls:S.ctl.map(c=>`${ctlName(c)}: ${ctlRule(c)}`)};
+}
+function normC(x){
+  if(!x||!['limit','max','price'].includes(x.type))return null;
+  const amt=Math.round(Number(String(x.amount_pln).replace(',','.'))*100);if(!(amt>0&&amt<1e11))return null;
+  const why=String(x.why||'').slice(0,200);
+  if(x.type==='price'){const kw=String(x.keyword||'').trim().slice(0,60);return kw?{type:'price',kw,amt,why}:null}
+  let scope=['all','cat','sup'].includes(x.scope)?x.scope:'all',target=String(x.target||'').trim(),tl=target.toLowerCase();
+  if(scope==='cat'){const m=CATN().find(c=>c.toLowerCase()===tl);if(!m)return null;target=m}
+  if(scope==='sup'){const m=tl.length>2&&SUPS().find(s=>s.toLowerCase()===tl||s.toLowerCase().includes(tl)||tl.includes(short(s).toLowerCase()));if(!m)return null;target=m}
+  if(scope==='all')target='';
+  return{type:x.type,scope,target,amt,why};
+}
+const parseAI=v=>{if(v&&typeof v==='object'&&Array.isArray(v.controls))return v;const t=typeof v==='string'?v:v?.text||'';const m=t.match(/\{[\s\S]*\}/);if(!m)return null;try{return JSON.parse(m[0])}catch(e){return null}};
+async function shrink(file){try{const b=await createImageBitmap(file),k=Math.min(1,1600/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);c.getContext('2d').drawImage(b,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(x=>r(x||file),'image/jpeg',.85))}catch(e){return file}}
+async function aiRun(suggest){
+  if(!SMP||AI.busy)return;
+  const q=AI.q.trim();
+  if(!suggest&&!q&&!AI.img){AI.err='Napisz, co mam pilnować, albo dodaj zdjęcie.';AI.props=null;paintAI();$('#aiq')?.focus();return}
+  AI.busy=true;AI.err='';AI.props=null;AI.ac=new AbortController();paintAI(true);
+  const ask=suggest?'Zaproponuj do 3 rozsądnych kontroli na podstawie moich wydatków. Nie powtarzaj istniejących kontroli. W why podaj liczby z danych.':`Co mam kontrolować: ${q||'(opis na zdjęciu)'}`;
+  const prompt=`${AI_RULES}\n\nDane firmy (JSON):\n${JSON.stringify(aiData())}\n\n${ask}${AI.img?'\nDo wiadomości dołączono zdjęcie: odczytaj z niego kwoty i pozycje.':''}`;
+  try{
+    const opts={signal:AI.ac.signal,modelTier:'default'};if(AI.img&&SMPimg)opts.images=[AI.img.blob];
+    const r=parseAI(typeof SMP.json==='function'?await SMP.json(prompt,opts):(await SMP(prompt,opts)).text);
+    if(!r)throw{code:'parse'};
+    AI.props=(r.controls||[]).map(normC).filter(Boolean).slice(0,8);AI.note=String(r.note||'').slice(0,300);
+  }catch(e){
+    const code=e?.code;
+    if(code==='cancelled'||e?.name==='AbortError'){AI.err=''}
+    else if(['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed'].includes(code)){SMP=null;AI.busy=false;render();toast('AI nie jest tu dostępne. Dodaj kontrolę ręcznie.');return}
+    else if(code==='images_unavailable'){SMPimg=false;AI.img=null;AI.err='Zdjęć nie można tu wysłać. Opisz słowami, co mam pilnować.'}
+    else if(code==='image_rejected'){AI.img=null;AI.err='Tego zdjęcia nie da się odczytać. Dodaj inne, w formacie JPG albo PNG.'}
+    else if(code==='rate_limited')AI.err='Za dużo zapytań do AI. Spróbuj za minutę.';
+    else if(code==='session_expired')AI.err='Sesja wygasła. Zaloguj się ponownie w Claude.';
+    else if(code==='refused')AI.err='AI nie może pomóc z tym opisem. Napisz to inaczej.';
+    else AI.err='Nie udało się uzupełnić kontroli. Spróbuj jeszcze raz albo dodaj kontrolę ręcznie.';
+  }
+  AI.busy=false;AI.ac=null;paintAI(true);
+}
+/* arkusz: ręczna kontrola */
+function csHTML(c){
+  const sel=c.type==='price'?'':c.scope==='all'?'all':`${c.scope}:${c.target}`;
+  const o=(v,l)=>`<option value="${esc(v)}"${v===sel?' selected':''}>${esc(l)}</option>`;
+  return `<h3 id="csh">${c.id?'Edytuj kontrolę':'Nowa kontrola'}</h3><p>Kontrola sprawdza nowe faktury, zanim je zatwierdzisz.</p>
+  <form id="ctf" novalidate>
+  <div class="fld"><span class="lb" id="ctll">Rodzaj</span><div class="seg" role="radiogroup" aria-labelledby="ctll">${seg('ct',[['limit','Limit miesięczny'],['max','Kwota faktury'],['price','Cena pozycji']],c.type)}</div></div>
+  <div class="fld" id="cscope"${c.type==='price'?' hidden':''}><label for="cs1">Czego dotyczy</label><select class="inp" id="cs1">${o('all','Wszystkie wydatki')}<optgroup label="Kategoria">${CATN().map(n=>o(`cat:${n}`,n)).join('')}</optgroup><optgroup label="Dostawca">${SUPS().map(s=>o(`sup:${s}`,short(s))).join('')}</optgroup></select></div>
+  <div class="fld" id="ckw"${c.type!=='price'?' hidden':''}><label for="cs2">Nazwa pozycji zawiera</label><input class="inp" id="cs2" value="${esc(c.kw||'')}" placeholder="np. Papier ksero"></div>
+  <div class="fld"><label for="cs3" id="cs3l">${AMT_L[c.type]}</label><input class="inp" id="cs3" inputmode="decimal" autocomplete="off" value="${c.amt?(c.amt%100?(c.amt/100).toFixed(2):String(c.amt/100)).replace('.',','):''}" placeholder="np. 15000"></div>
+  <p class="err" id="cer" role="alert"></p>
+  <button class="b pri">Zapisz</button>${c.id?'<button type="button" class="b dan" id="cdel">Usuń kontrolę</button>':''}<button type="button" class="b x" id="csx">Anuluj</button></form>`;
+}
+let csBack=null;
+function csOpen(c){csBack=document.activeElement;ce=c;$('#csin').innerHTML=csHTML(c);const s=$('#cs');s.classList.add('on');s.setAttribute('aria-hidden','false');layers();$('#cs input:checked')?.focus()}
+function csClose(){ce=null;const s=$('#cs');s.classList.remove('on');s.setAttribute('aria-hidden','true');layers();if(csBack?.isConnected)csBack.focus({preventScroll:true})}
+/* kwota wpisana po polsku: „15 000”, „15.000”, „1.500,50”, „85,50 zł”; wszystko inne to błąd, nie zgadujemy */
+const parseZl=s=>{let t=String(s).replace(/\s|zł|pln/gi,'');if(/^\d{1,3}(\.\d{3})+(,\d{1,2})?$/.test(t))t=t.replace(/\./g,'');if(!/^\d+([.,]\d{1,2})?$/.test(t))return NaN;const v=Math.round(Number(t.replace(',','.'))*100);return v>0&&v<1e11?v:NaN};
+function ctlSave(){
+  const type=$('#cs input[name=ct]:checked')?.value||'limit',amt=parseZl($('#cs3').value);
+  const err=(m,s)=>{$('#cer').textContent=m;const i=$(s);i.setAttribute('aria-invalid','true');i.focus()};
+  const c={id:ce.id||'c'+Date.now().toString(36),type,amt};
+  if(type==='price'){c.kw=$('#cs2').value.trim();if(!c.kw)return err('Wpisz, czego szukać w nazwie pozycji.','#cs2')}
+  else{const v=$('#cs1').value;if(v==='all'){c.scope='all';c.target=''}else{const k=v.indexOf(':');c.scope=v.slice(0,k);c.target=v.slice(k+1)}}
+  if(!(amt>0))return err('Wpisz kwotę większą od zera, np. 15000.','#cs3');
+  const k=S.ctl.findIndex(x=>x.id===c.id);if(k>=0)S.ctl[k]=c;else S.ctl.push(c);
+  if(ce.pk!=null&&AI.props){AI.props.splice(ce.pk,1)}
+  save();csClose();render();toast(k>=0?'Zapisano kontrolę':'Dodano kontrolę');
+}
+const VIEWS={
+  dash:()=>['Przegląd',['Ostatnie 30 dni','Dane przykładowe'],dash()],
+  inbox:()=>{const L=S.inv.filter(i=>i.status==='new');return['Akceptacja',[`${fak(L.length)} · ${zl0(sg(L))}`,'Dane przykładowe'],inbox()]},
+  pay:()=>{const L=S.inv.filter(i=>i.status==='ok'&&dd(i.due)<=7);return['Płatności',[`W ciągu 7 dni: ${zl0(sg(L))}`,'Dane przykładowe'],pay()]},
+  hist:()=>['Historia',['Dane przykładowe'],hist()],
+  ctl:()=>{const b=S.ctl.filter(c=>evalC(c).over).length;return['Kontrola wydatków',[b?`${b} z przekroczeniem`:'Wszystko w normie','Dane przykładowe'],ctlv()]}
+};
+function render(){
+  const n=k=>S.inv.filter(i=>i.status===k).length;
+  $('#b1').textContent=n('new')||'';$('#b2').textContent=n('ok')||'';$('#b3').textContent=S.ctl.filter(c=>evalC(c).over).length||'';
+  const on=!!AU?.ksef;
+  $('#rf').innerHTML=`${ic(on?'ref':'plug',18)}<span id="sync">${on?`KSeF ${hm(S.sync)}`:'Połącz KSeF'}</span>`;
+  $('#rf').setAttribute('aria-label',on?`Pobierz nowe faktury z KSeF, ostatnio ${hm(S.sync)}`:'Połącz z KSeF');
+  $('#me').innerHTML=AU?`${av(AU.firm.name)}<span>${esc(AU.firm.name)}</span>`:'';
+  $('#me').setAttribute('aria-label',AU?`Konto i KSeF: ${AU.firm.name}`:'Konto');
+  document.querySelectorAll('.nb').forEach(b=>b.dataset.v===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  const [t,p,h]=VIEWS[view]();
+  $('#ttl').textContent=t;$('#tp').innerHTML=p.map(x=>`<span class="pill">${esc(x)}</span>`).join('');
+  $('#mn').innerHTML=(AU&&!on?`<div class="ban">${ic('plug',22)}<span><b>Podłącz KSeF</b>, aby pobierać swoje faktury. Do tego czasu widzisz dane przykładowe.</span><button class="b pri" id="banon">Podłącz KSeF</button></div>`:'')+h;
+  if(wro)wro.disconnect();
+  const w=$('#wk');if(w){wro=new ResizeObserver(drawWk);wro.observe(w)}
+  if(cur&&$('#det').classList.contains('on'))detail();
+}
+function toast(msg,fn){$('#to').classList.add('on');$('#tt').textContent=msg;$('#tu').hidden=!fn;undo=fn||null;clearTimeout(tm);tm=setTimeout(()=>{$('#to').classList.remove('on');undo=null},fn?6000:3000)}
+/* gdy otwarte jest okno (szczegóły, arkusz, logowanie), klawiatura i czytnik nie wychodzą pod spód */
+function layers(){const on=s=>$(s).classList.contains('on'),g=on('#gate'),s=['#sh','#cs','#acc'].some(on),d=on('#det');['.top','.tr','#mn'].forEach(x=>{$(x).inert=g||s||d});$('#det').inert=g||s}
+function act(id,patch,msg){const i=find(id),before={status:i.status,at:i.at,reason:i.reason};Object.assign(i,patch);save();close();render();toast(msg,()=>{Object.assign(i,before);save();render()})}
+function open(id){cur=id;detail();$('#det').classList.add('on');$('#det').setAttribute('aria-hidden','false');$('#scr').classList.add('on');$('#db').scrollTop=0;document.body.style.overflow='hidden';layers();setTimeout(()=>$('#bk').focus({preventScroll:true}),250)}
+function close(){const was=$('#det').classList.contains('on'),id=cur;cur=null;$('#det').classList.remove('on');$('#det').setAttribute('aria-hidden','true');$('#scr').classList.remove('on');document.body.style.overflow='';sheet(false);if(was&&id)$(`#mn [data-id="${CSS.escape(id)}"]`)?.focus({preventScroll:true})}
+function sheet(on){const s=$('#sh');s.classList.toggle('on',on);s.setAttribute('aria-hidden',String(!on));layers();if(on)$('#rsn button')?.focus()}
+$('#rsn').innerHTML=['Nie zamawialiśmy','Błędna kwota lub pozycje','Duplikat','Podejrzana zmiana konta','Inny powód'].map(r=>`<button class="b sec" data-reason="${esc(r)}">${esc(r)}</button>`).join('');
+const clip=(txt,ok,no='Nie udało się skopiować w tej przeglądarce.')=>{
+  const old=()=>{const a=document.createElement('textarea');a.value=txt;a.readOnly=true;a.style.cssText='position:fixed;opacity:0';(document.querySelector('.sheet.on .in')||document.body).appendChild(a);a.select();let done=false;try{done=document.execCommand('copy')}catch(e){}a.remove();toast(done?ok:no)};
+  try{navigator.clipboard.writeText(txt).then(()=>toast(ok),old)}catch(e){old()}};
+const NOCOPY='Nie udało się skopiować. Dane są w szczegółach faktury.';
+function copyPay(id){const i=find(id),t=tot(i);clip(`Odbiorca: ${i.sup}\nNumer konta: ${i.acc}\nKwota: ${money(t.g)}\nTytuł: ${i.num}${i.mpp?`\nPrzelew MPP, kwota VAT: ${money(t.v)}, NIP dostawcy: ${i.nip}`:''}`,'Skopiowano dane przelewu',NOCOPY)}
+function refresh(){
+  const b=$('#rf');if(b.classList.contains('spin'))return;b.classList.add('spin');
+  setTimeout(()=>{
+    b.classList.remove('spin');let got=false;
+    if(!S.added){S.inv.push(mk('k'+Date.now().toString(36),'Kawa dla Biura sp. z o.o.','6762490358','FV/2210',0,14,A.kaw,true,[['Kapsułki do ekspresu, 100 szt.',4,8900,.23],['Herbata ekspresowa, 100 torebek',6,1500,.23]]));S.added=true;got=true}
+    S.sync=Date.now();save();render();toast(got?'1 nowa faktura z KSeF':'Brak nowych faktur w KSeF');
+  },900);
+}
+document.querySelectorAll('[data-i]').forEach(e=>e.insertAdjacentHTML('afterbegin',ic(e.dataset.i,e.dataset.i==='logo'?20:e.dataset.i==='ref'||e.dataset.i==='play'?18:22)));
+const smooth=()=>matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
+const R0=document.documentElement,mq=matchMedia('(prefers-color-scheme: dark)');
+const isDark=()=>{const m=R0.dataset.mode;if(m)return m==='dark';const t=R0.dataset.theme;return t==='dark'||t==='light'?t==='dark':mq.matches};
+function paintTg(){const d=isDark(),b=$('#tg');b.innerHTML=ic(d?'sun':'moon',20);b.setAttribute('aria-label',d?'Włącz jasny motyw':'Włącz ciemny motyw');b.title=d?'Jasny motyw':'Ciemny motyw'}
+mq.addEventListener?.('change',paintTg);
+new MutationObserver(paintTg).observe(R0,{attributes:true,attributeFilter:['data-theme']});
+paintTg();
+/* ---------- konto, logowanie, KSeF ---------- */
+const AK='akcept.auth',DEMO_NIP='1234563218';
+let AU=null,gm='login',gs={step:'email',email:'',err:''},wz=null;
+const loadAu=()=>{try{const a=JSON.parse(localStorage.getItem(AK));return a&&a.firm&&a.firm.nip?a:null}catch(e){return null}};
+const saveAu=()=>{try{AU?localStorage.setItem(AK,JSON.stringify(AU)):localStorage.removeItem(AK)}catch(e){}};
+const nipOk=d=>{if(!/^\d{10}$/.test(d))return false;const s=[6,5,7,2,3,4,5,6,7].reduce((a,w,k)=>a+w*+d[k],0)%11;return s!==10&&s===+d[9]};
+const MT={cert:'Certyfikat KSeF',token:'Token KSeF'},EN={prod:'produkcyjne',test:'testowe'},FQ={'15':'co 15 minut','60':'co godzinę','0':'tylko ręcznie'},BKp={'30':'z ostatnich 30 dni','90':'z ostatnich 90 dni','ksef':'od 1 lutego 2026'};
+const tokTxt=()=>{const d=dd('2026-12-31');return d>=0?`Według obecnego rozporządzenia tokeny działają do 31 grudnia 2026 r., czyli jeszcze ${d} ${pl(d,'dzień','dni','dni')}. MF zapowiada przedłużenie, ale to na razie projekt. Bezpieczniej wybrać certyfikat.`:'Według rozporządzenia tokeny działały do 31 grudnia 2026 r. Sprawdź, czy MF przedłużyło ten termin, albo przejdź na certyfikat.'};
+const seg=(n,o,v)=>o.map(([k,l])=>`<label><input type="radio" name="${n}" value="${k}"${k===v?' checked':''}><span>${l}</span></label>`).join('');
+const brand=`<div class="brand"><span class="lg">${ic('logo',20)}</span><span class="wm">invo</span></div>`;
+const wn=(t,id='',hid=false)=>`<div class="wn"${id?` id="${id}"`:''}${hid?' hidden':''}>${ic('inf',18)}<span>${t}</span></div>`;
+function gateOn(on){const G=$('#gate');G.classList.toggle('on',on);G.setAttribute('aria-hidden',String(!on));layers();document.body.style.overflow=on?'hidden':''}
+/* Dane firmy po NIP z serwera „Invo NIP” (funkcja w Supabase), który pyta Wykaz podatników VAT (MF).
+   Na własnej domenie strona woła zwykłe API: GET NIP_API/nip/{nip}. Na claude.ai strona nie łączy się
+   z innymi serwisami, więc pyta ten sam serwer przez konektor MCP „Invo NIP” (adres NIP_API/mcp). */
+const NIP_API='https://tlnawjctbxeudpxbdynz.supabase.co/functions/v1/invo-nip';
+const NIP_MCP='Invo NIP';
+const mcpP=(async()=>{try{return await window.claude?.use?.('mcp')||null}catch(e){return null}})();
+const DEMO_FIRMS={'1234563218':{name:'Twoja Firma sp. z o.o.',statusVat:'Czynny',regon:'123456785',krs:'0000123456',workingAddress:'ul. Przykładowa 12, 00-001 Warszawa',registrationLegalDate:'2019-03-14',accountNumbers:['61109010140000071219812874']}};
+const cleanName=s=>String(s||'').replace(/^"+|"+$/g,'').replace(/""/g,'"').trim();
+const LEGAL=[[/PROSTA SPÓŁKA AKCYJNA/g,'P.S.A.'],[/SPÓŁKA KOMANDYTOWO-AKCYJNA/g,'S.K.A.'],[/SPÓŁKA Z OGRANICZONĄ ODPOWIEDZIALNOŚCIĄ/g,'sp. z o.o.'],[/SP\. Z O\. ?O\./g,'sp. z o.o.'],[/SPÓŁKA AKCYJNA/g,'S.A.'],[/SPÓŁKA KOMANDYTOWA/g,'sp.k.'],[/SPÓŁKA JAWNA/g,'sp.j.'],[/SPÓŁKA PARTNERSKA/g,'sp.p.'],[/SPÓŁKA CYWILNA/g,'s.c.']];
+const SMALL=new Set(['I','W','Z','NA','DO','OD','PO','DLA','ORAZ']);
+/* „POCZTA POLSKA SPÓŁKA AKCYJNA” → „Poczta Polska S.A.”; krótkie skróty (PKO, GUS) zostają wielkimi literami */
+const prettyName=s=>{s=cleanName(s);if(/\p{Ll}/u.test(s))return s;LEGAL.forEach(([r,t])=>{s=s.replace(r,t)});
+  return s.split(' ').map((w,i)=>/\./.test(w)||!/\p{Lu}/u.test(w)?w:SMALL.has(w)&&i?w.toLowerCase():w.replace(/\p{L}+/gu,x=>x.length<=3&&!SMALL.has(x)?x:x[0]+x.slice(1).toLowerCase())).join(' ')};
+const accf=a=>String(a).replace(/\D/g,'').replace(/^(\d\d)(\d{4})(\d{4})(\d{4})(\d{4})(\d{4})(\d{4})$/,'$1 $2 $3 $4 $5 $6 $7');
+const accN=d=>d.accountCount??(d.accountNumbers||[]).length;
+const firmFrom=(d,name,nip)=>({name,nip,vat:d.statusVat||'',regon:d.regon||'',krs:d.krs||'',addr:d.workingAddress||d.residenceAddress||'',since:d.registrationLegalDate||'',accs:accN(d),src:d.src||'manual'});
+const CONN=['server_not_connected','selection_required','server_not_found','not_in_manifest','blocked_by_policy','needs_reauth','approval_required'];
+const fromP=p=>p&&typeof p==='object'&&typeof p.found==='boolean'?(p.found?{...p,src:'mf'}:{none:true}):null;
+async function nipLookup(n){
+  if(DEMO_FIRMS[n]){await new Promise(r=>setTimeout(r,350));return{...DEMO_FIRMS[n],src:'demo'}}
+  let conn='';
+  const M=await Promise.race([mcpP,new Promise(r=>setTimeout(()=>r(null),4000))]);
+  if(M){
+    try{const r=await M.callTool(NIP_MCP,'lookup_nip',{nip:n},{cache:{staleTime:216e5,gcTime:864e5}});return fromP(r?.payload)||{err:true}}
+    catch(e){const c=e?.code;
+      if(c==='tool_error')return{err:true,msg:String(e.result?.content?.find?.(b=>b?.type==='text')?.text||e.message||'').slice(0,200)};
+      if(CONN.includes(c))conn=c;else if(c==='server_unavailable'||c==='upstream_error')return{err:true}}
+  }
+  try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),9000);const r=await fetch(`${NIP_API}/nip/${n}`,{signal:ac.signal});clearTimeout(t);
+    const p=await r.json().catch(()=>null),v=r.ok&&fromP(p);if(v)return v;if(p?.message)return{err:true,msg:String(p.message).slice(0,200)}}catch(e){}
+  return conn?{conn}:{err:true};
+}
+function fcardHTML(){
+  const k=gs.lk;if(!k||k.st==='idle')return '';
+  if(k.st==='load')return `<div class="fco ld"><span class="spn"></span>Szukam firmy w Wykazie podatników VAT…</div>`;
+  const nm=`<div class="fld"><label for="fn">Nazwa firmy w aplikacji</label><input class="inp" id="fn" autocomplete="organization" placeholder="np. Twoja Firma sp. z o.o." value="${esc(gs.name||'')}"></div>`;
+  if(k.st==='ok'){const d=k.d,ac=d.accountNumbers||[],na=accN(d),ad=d.workingAddress||d.residenceAddress,nmv=cleanName(d.name);
+    return `<div class="fco"><div class="fct">${av(nmv||'?',1)}<div><b>${esc(nmv)}</b><span class="chip${d.statusVat==='Czynny'?' ok':' x'}">VAT: ${esc(d.statusVat||'brak danych')}</span></div></div>
+    <dl class="kv"><dt>NIP</dt><dd>${esc(nipf(k.nip))}</dd>${d.regon?`<dt>REGON</dt><dd>${esc(d.regon)}</dd>`:''}${d.krs?`<dt>KRS</dt><dd>${esc(d.krs)}</dd>`:''}${ad?`<dt>Adres</dt><dd>${esc(ad)}</dd>`:''}${d.registrationLegalDate?`<dt>Podatnik VAT od</dt><dd>${esc(fdate(d.registrationLegalDate))}</dd>`:''}<dt>Konta na białej liście</dt><dd>${na}${ac.length?`<br>${esc(accf(ac[0]))}${na>1?` <span class="mt">i ${na-1} ${pl(na-1,'inne','inne','innych')}</span>`:''}`:''}</dd></dl>
+    <p class="src">${d.src==='demo'?'Dane przykładowe dla przykładowego NIP-u.':`Źródło: Wykaz podatników VAT (MF), stan na ${esc(fdate(/^\d{4}-\d\d-\d\d$/.test(d.asOf||'')?d.asOf:ds(today())))}.`}</p>${nm}</div>`}
+  if(k.st==='conn'){const re=k.code==='needs_reauth',den=['not_in_manifest','approval_required','blocked_by_policy'].includes(k.code);
+    return `${wn(re?'Połącz ponownie konektor „Invo NIP” w claude.ai (Ustawienia → Konektory). Na razie wpisz nazwę ręcznie.':den?'Ta strona nie ma zgody na konektor „Invo NIP”. Zezwól na niego w ustawieniach strony, a dane firmy uzupełnią się same. Na razie wpisz nazwę ręcznie.':'Żeby dane uzupełniały się dla każdego NIP-u, dodaj w claude.ai własny konektor o nazwie „Invo NIP” (Ustawienia → Konektory) z adresem serwera poniżej. Na razie wpisz nazwę ręcznie.')}${re||den?'':`<p class="hint2" style="overflow-wrap:anywhere;user-select:all;-webkit-user-select:all">${NIP_API}/mcp</p><p class="hint2"><button type="button" class="lnk" id="cpmcp">Kopiuj adres konektora</button></p>`}${nm}`}
+  const msg=k.st==='err'?(k.msg?`Nie udało się pobrać danych: ${esc(k.msg)} Wpisz nazwę ręcznie albo spróbuj później.`:'Nie udało się połączyć z Wykazem podatników VAT. Wpisz nazwę firmy ręcznie albo spróbuj później.'):'Nie ma tego NIP-u w Wykazie podatników VAT. Sprawdź numer albo wpisz nazwę ręcznie.';
+  return `${wn(msg)}${nm}`;
+}
+const paintF=()=>{const c=$('#fcard');if(c)c.innerHTML=fcardHTML()};
+let lkT=0;
+async function runLookup(d){
+  if(gs.auto&&gs.name===gs.auto)gs.name='';
+  gs.lk={st:'load',nip:d};paintF();
+  const r=await nipLookup(d);
+  if(gs.lk?.nip!==d||gm!=='login'||gs.step!=='firm')return;
+  if(r.err)gs.lk={st:'err',nip:d,msg:r.msg||''};else if(r.conn)gs.lk={st:'conn',nip:d,code:r.conn};else if(r.none)gs.lk={st:'none',nip:d};else{gs.lk={st:'ok',nip:d,d:r};gs.name=gs.auto=prettyName(r.name)}
+  paintF();
+}
+function nipInput(v){
+  const d=v.replace(/\D/g,'');gs.nip=v;clearTimeout(lkT);
+  if(d.length!==10){if(gs.lk&&gs.lk.st!=='idle'){gs.lk={st:'idle'};paintF()}return}
+  if(!nipOk(d)){gs.lk={st:'idle'};paintF();gErr('Ten NIP ma błędną cyfrę kontrolną. Sprawdź, czy nie ma literówki.','#fnip');return}
+  if(gs.lk?.nip===d&&gs.lk.st!=='idle')return;
+  lkT=setTimeout(()=>runLookup(d),250);
+}
+function loginHTML(){
+  const s=gs.step,er=`<p class="err" id="er" role="alert">${esc(gs.err)}</p>`;let f;
+  if(s==='email')f=`<h1 class="gh" id="gt" tabindex="-1">Zaloguj się</h1><p class="gs">Wyślemy jednorazowy kod na Twój e-mail. Bez hasła.</p>
+  <form id="fe" novalidate><div class="fld"><label for="em">E-mail służbowy</label><input class="inp" id="em" type="email" autocomplete="email" inputmode="email" placeholder="imie@firma.pl" value="${esc(gs.email)}"></div>${er}<button class="b pri full">Wyślij kod</button></form>
+  <div class="or">albo</div><button class="b sec full" id="demo">Zobacz wersję demo</button><button class="b x full" id="lfilm">${ic('play',18)}Film: jak działa Invo (1 min)</button><div class="instw">${instHTML()}</div><p class="note">Nie masz konta? Wpisz e-mail, założymy je przy pierwszym logowaniu.</p>`;
+  else if(s==='code')f=`<h1 class="gh" id="gt" tabindex="-1">Wpisz kod</h1><p class="gs">Kod z 6 cyfr wysłany na ${esc(gs.email)}.</p>
+  <form id="fc" novalidate><div class="fld"><label for="cd">Kod z e-maila</label><input class="inp code" id="cd" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000"></div>${er}<button class="b pri full">Zaloguj się</button></form>
+  <button class="b x full" id="chg">Zmień e-mail</button>${wn('Prototyp nie wysyła e-maili. Wpisz dowolne 6 cyfr.')}`;
+  else f=`<h1 class="gh" id="gt" tabindex="-1">Twoja firma</h1><p class="gs">Wpisz NIP. Resztę danych uzupełnimy same.</p>
+  <form id="ff" novalidate><div class="fld"><label for="fnip">NIP</label><input class="inp" id="fnip" inputmode="numeric" autocomplete="off" placeholder="10 cyfr" value="${esc(gs.nip||'')}"></div><p class="hint2">Działa każdy NIP z białej listy VAT. Przykładowa firma: <button type="button" class="lnk" id="tryn">123-456-32-18</button></p><div id="fcard" aria-live="polite">${fcardHTML()}</div>${er}<button class="b pri full" id="ffok">Zatwierdź i przejdź dalej</button></form>`;
+  return `<div class="gw"><div class="gf"><div class="gfi">${brand}${f}</div></div>
+  <div class="gp"><div class="g3" aria-hidden="true"><div class="g3s"><div class="g3c a"><span class="mt" style="color:#5b6477">Nowa faktura z KSeF</span><div class="r1"><i>SH</i><span><b>Stalprofil Hurt</b><small>za 6 dni · Materiały</small></span></div><div class="am3">18 450,00 zł</div><div class="bt3"><span class="s">Odrzuć</span><span class="p">Zatwierdź</span></div></div><div class="g3c b"><span class="ok3">${ic('ok',14,3)}</span>Biała lista VAT</div><div class="g3c c"><span class="no3">${ic('bad',14,3)}</span>Nowy numer konta</div></div></div><h2>Faktury z KSeF zatwierdzasz w minutę</h2><ul><li><b>Biała lista VAT</b>sprawdzana przy każdej fakturze</li><li><b>Zmiana konta</b>ostrzeżenie przed przelewem</li><li><b>Duplikaty</b>wykryte, zanim zapłacisz</li><li><b>Terminy</b>wszystkie w jednym miejscu</li></ul></div></div>`;
+}
+function wzHTML(){
+  const w=wz,s=w.step,er=`<p class="err" id="er" role="alert">${esc(w.err)}</p>`;
+  const head=`<div class="wtop">${brand}${s<4?`<button class="b sec" id="wzx">${w.first?'Pominę na razie':'Anuluj'}</button>`:''}</div>${s<4?`<div class="steps" aria-hidden="true">${[1,2,3].map(k=>`<i class="st${k<=s?' on':''}"></i>`).join('')}</div><p class="mt">Krok ${s} z 3</p>`:''}`;
+  let b;
+  if(s===1)b=`<h1 class="gh" id="gt" tabindex="-1">Połącz z KSeF</h1>
+  <div role="radiogroup" aria-label="Sposób logowania do KSeF">
+  <label class="opt"><input type="radio" name="m" value="cert"${w.method==='cert'?' checked':''}><span><b>Certyfikat KSeF <span class="chip ok">Zalecane</span></b><small>Plik certyfikatu i klucz prywatny. Zamówisz je w Aplikacji Podatnika KSeF albo w Module Certyfikatów i Uprawnień (MCU).</small></span></label>
+  <label class="opt"><input type="radio" name="m" value="token"${w.method==='token'?' checked':''}><span><b>Token KSeF</b><small>Ciąg znaków wygenerowany w MCU. Najszybszy, ale ma ograniczony termin.</small></span></label></div>
+  ${wn(tokTxt(),'tokw',w.method!=='token')}
+  <div class="fld"><label for="wnip">NIP firmy</label><input class="inp" id="wnip" readonly value="${esc(nipf(w.nip))}"><span class="mt">NIP z danych Twojej firmy. Aby zmienić firmę, wyloguj się.</span></div>
+  <div class="fld"><span class="lb" id="envl">Środowisko KSeF</span><div class="seg" role="radiogroup" aria-labelledby="envl">${seg('env',[['prod','Produkcyjne'],['test','Testowe']],w.env)}</div></div>
+  ${er}<div class="wbtn"><button class="b pri full" id="wz1">Dalej</button></div><button class="b x full" id="wzfilm">${ic('play',18)}Obejrzyj, jak to zrobić (pół minuty)</button><button class="b x full" id="wzhelp">${ic('copy',18)}Skopiuj instrukcję dla księgowej</button>`;
+  else if(s===2)b=w.method==='cert'?`<h1 class="gh" id="gt" tabindex="-1">Wgraj certyfikat</h1><p class="gs">Certyfikat KSeF do uwierzytelnienia i jego klucz prywatny.</p>
+  <div class="fld"><span class="lb">Certyfikat</span><label class="file${w.cf?' has':''}">${ic('file',20)}<span>${w.cf?esc(w.cf):'Wybierz plik .crt, .cer lub .pem'}</span><input type="file" id="cf" accept=".crt,.cer,.pem"></label></div>
+  <div class="fld"><span class="lb">Klucz prywatny</span><label class="file${w.kf?' has':''}">${ic('file',20)}<span>${w.kf?esc(w.kf):'Wybierz plik .key lub .pem'}</span><input type="file" id="kf" accept=".key,.pem"></label></div>
+  <div class="fld"><label for="kp">Hasło do klucza, jeśli jest ustawione</label><input class="inp" id="kp" type="password" autocomplete="off"></div>
+  <p class="help">Klucz prywatny zapisujesz u siebie przy składaniu wniosku o certyfikat. Bez niego certyfikat nie zadziała.</p>`
+  :`<h1 class="gh" id="gt" tabindex="-1">Wklej token</h1><p class="gs">Token KSeF dla NIP ${esc(nipf(w.nip))}.</p>
+  <div class="fld"><label for="tk">Token KSeF</label><textarea class="inp" id="tk" spellcheck="false" autocomplete="off" placeholder="Wklej cały token z MCU">${esc(w.token)}</textarea></div>
+  <p class="help">Token wygenerujesz w Module Certyfikatów i Uprawnień (MCU). Zaznacz tylko uprawnienie do przeglądania faktur.</p>`;
+  if(s===2)b+=`${wn('Prototyp nie wysyła ani nie zapisuje tych danych.')}${er}<div class="wbtn"><button class="b sec" id="wzb">Wstecz</button><button class="b pri" id="wz2">Dalej</button></div>`;
+  if(s===3)b=`<h1 class="gh" id="gt" tabindex="-1">Co Invo może robić</h1>
+  <ul class="perm"><li><span class="ic ok">${ic('ok',14,3)}</span><span>Pobierać faktury zakupowe<small>Tylko odczyt faktur, na których Twoja firma jest nabywcą.</small></span></li><li><span class="ic inf">${ic('no',14,3)}</span><span>Nie wystawia faktur<small>Sprzedaż zostaje w Twoim programie do fakturowania.</small></span></li><li><span class="ic inf">${ic('no',14,3)}</span><span>Nie zmienia uprawnień w KSeF</span></li></ul>
+  <div class="fld"><span class="lb" id="fql">Sprawdzaj nowe faktury</span><div class="seg" role="radiogroup" aria-labelledby="fql">${seg('freq',[['15','Co 15 min'],['60','Co godzinę'],['0','Ręcznie']],w.freq)}</div></div>
+  <div class="fld"><span class="lb" id="bkl">Pobierz na start</span><div class="seg" role="radiogroup" aria-labelledby="bkl">${seg('back',[['30','30 dni'],['90','90 dni'],['ksef','Od 1 lut 2026']],w.back)}</div></div>
+  <dl class="kv sumr"><dt>Firma</dt><dd>${esc(AU.firm.name)}</dd><dt>NIP</dt><dd>${esc(nipf(w.nip))}</dd><dt>Logowanie</dt><dd>${MT[w.method]}</dd><dt>Środowisko</dt><dd>${EN[w.env]}</dd></dl>
+  <div class="wbtn"><button class="b sec" id="wzb">Wstecz</button><button class="b pri" id="wzgo">${ic('plug',18)}Połącz z KSeF</button></div>`;
+  if(s===4){const L=[`Sprawdzam ${w.method==='cert'?'certyfikat':'token'}`,`Łączę ze środowiskiem ${w.env==='prod'?'produkcyjnym':'testowym'}`,`Sprawdzam uprawnienia dla NIP ${nipf(w.nip)}`,`Pobieram faktury ${BKp[w.back]}`];
+    b=`<h1 class="gh" id="gt" tabindex="-1">Łączę z KSeF</h1><ul class="prog" aria-live="polite">${L.map((t,k)=>`<li class="${k<w.p?'ok':k===w.p?'on':''}"><span class="pi">${k<w.p?ic('ok',14,3):''}</span>${esc(t)}</li>`).join('')}</ul>`}
+  if(s===5)b=`<div class="done"><div class="ic2">${ic('ok',32,3)}</div><h1 class="gh" id="gt" tabindex="-1">Połączono z KSeF</h1><p class="gs">${esc(AU.firm.name)}, NIP ${esc(nipf(w.nip))}. Nowe faktury: ${FQ[w.freq]}.</p>${wn('Prototyp: połączenie jest symulowane, a faktury w aplikacji są przykładowe.')}<p></p><button class="b pri full" id="wzdone">Przejdź do faktur</button></div>`;
+  return `<div class="wz">${head}${b}</div>`;
+}
+function gRender(focus=true){
+  $('#gate').innerHTML=gm==='wz'?wzHTML():loginHTML();
+  if(!focus)return;$('#gate').scrollTop=0;
+  const t=gm==='login'?$('#gate .inp'):$('#gt');t?.focus({preventScroll:true});
+}
+const gErr=(m,sel)=>{const o=gm==='wz'?wz:gs;o.err=m;$('#er').textContent=m;const i=$(sel);if(i){i.setAttribute('aria-invalid','true');i.setAttribute('aria-describedby','er');i.focus()}};
+function wzStart(first){wz={step:1,first,method:'cert',env:'prod',nip:AU.firm.nip,token:'',cf:'',kf:'',freq:'15',back:'30',err:'',p:0,t:0};gm='wz';acc(false);close();gateOn(true);gRender()}
+function wzEnd(msg){clearTimeout(wz?.t);wz=null;gateOn(false);render();if(msg)toast(msg);$('#rf').focus({preventScroll:true})}
+function tick(){wz.p++;if(wz.p<4){gRender(false);wz.t=setTimeout(tick,700);return}
+  AU.firm.nip=wz.nip;AU.ksef={method:wz.method,env:wz.env,freq:wz.freq,back:wz.back,since:Date.now()};saveAu();wz.token='';S.sync=Date.now();save();render();wz.step=5;gRender()}
+function accHTML(){
+  const k=AU.ksef;
+  return `<div class="ah">${av(AU.firm.name,1)}<div><h3 id="acch">${esc(AU.firm.name)}</h3><div class="mt">NIP ${esc(nipf(AU.firm.nip))}${AU.firm.regon?` · REGON ${esc(AU.firm.regon)}`:''}${AU.firm.vat?` · VAT: ${esc(AU.firm.vat)}`:''}</div>${AU.firm.addr?`<div class="mt">${esc(AU.firm.addr)}</div>`:''}<div class="mt">${AU.demo?'Wersja demo':esc(AU.email)}</div></div></div>
+  <div class="ks${k?' on':''}"><div class="kt">${k?'Połączono z KSeF':'KSeF niepodłączony'}</div>${k?`<dl class="kv"><dt>Logowanie</dt><dd>${MT[k.method]}</dd><dt>Środowisko</dt><dd>${EN[k.env]}</dd><dt>Nowe faktury</dt><dd>${FQ[k.freq]}</dd><dt>Ostatnio</dt><dd>${esc(fday(S.sync))}, ${hm(S.sync)}</dd></dl>${AU.demo?'<p style="margin:8px 0 0">W wersji demo połączenie jest przykładowe.</p>':''}`:'<p>Bez połączenia widzisz dane przykładowe.</p>'}</div>
+  ${k&&k.method==='token'?wn(tokTxt()):''}
+  ${k?`<button class="b sec" id="accsync">${ic('ref',18)}Pobierz teraz</button><button class="b sec" id="accre">${ic('plug',18)}Zmień sposób połączenia</button><button class="b dan" id="accoff">Odłącz KSeF</button>`:`<button class="b pri" id="accon">${ic('plug',18)}Podłącz KSeF</button>`}
+  <div class="instw">${instHTML()}</div><div class="phq"><div class="qrb" id="qrb"><span class="spn"></span></div><div><b>Otwórz na telefonie</b><p>${IN_CLAUDE?'Zeskanuj kod aparatem telefonu. Invo otworzy się w aplikacji Claude albo w przeglądarce. Zaloguj się tym samym kontem.':'Zeskanuj kod aparatem telefonu, otwórz link i dodaj Invo do ekranu początkowego.'}</p><button type="button" class="lnk" id="cplink">Kopiuj link</button></div></div>
+  <button class="b sec" id="accfilm">${ic('play',18)}Film: jak działa Invo</button><claude-share hidden><button type="button" class="b sec">Udostępnij Invo</button></claude-share><button class="b sec" id="out">Wyloguj się</button><button class="b x" id="accx">Zamknij</button>`;
+}
+function acc(on){const s=$('#acc');if(on)$('#accin').innerHTML=accHTML();s.classList.toggle('on',on);s.setAttribute('aria-hidden',String(!on));layers();if(on){$('#accin button')?.focus();drawQR()}}
+/* Kod QR z linkiem do aplikacji: rysowany dopiero po otwarciu panelu na dużym ekranie */
+const IN_CLAUDE=!!window.claude;
+const APP_URL=IN_CLAUDE?'https://claude.ai/artifact/5dyDfVHFUkvFyo1kQwZB3D':location.href.split(/[?#]/)[0];
+/* Instalacja na telefonie (tylko wersja na własnej stronie): Android i Chrome dają przycisk, iPhone instrukcję */
+let instP=null;
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const canInst=()=>!IN_CLAUDE&&!standalone()&&!!document.querySelector('link[rel=manifest]');
+const instHTML=()=>!canInst()?'':instP?`<button type="button" class="b pri full" id="inst">${ic('dl',18)}Zainstaluj aplikację Invo</button>`:isIOS?wn('Zainstaluj Invo: w Safari dotknij Udostępnij, a potem „Do ekranu początkowego”.'):'';
+const paintInst=()=>document.querySelectorAll('.instw').forEach(e=>{e.innerHTML=instHTML()});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();instP=e;paintInst()});
+addEventListener('appinstalled',()=>{instP=null;paintInst();toast('Invo jest na ekranie początkowym')});
+document.addEventListener('click',async e=>{if(!e.target.closest('#inst')||!instP)return;const p=instP;instP=null;p.prompt();try{await p.userChoice}catch(x){}paintInst()});
+let qrLib=null;
+const loadQR=()=>qrLib||(qrLib=new Promise((ok,no)=>{if(window.qrcode)return ok(window.qrcode);const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';s.onload=()=>window.qrcode?ok(window.qrcode):no();s.onerror=()=>{qrLib=null;s.remove();no()};document.head.appendChild(s)}));
+async function drawQR(){
+  const b=$('#qrb');if(!b||!b.offsetParent)return;
+  try{const q=(await loadQR())(0,'M');q.addData(APP_URL);q.make();const n=q.getModuleCount(),m=3;let d='';
+    for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))d+=`M${c+m} ${r+m}h1v1h-1z`;
+    b.innerHTML=`<svg viewBox="0 0 ${n+2*m} ${n+2*m}" role="img" aria-label="Kod QR z linkiem do Invo" shape-rendering="crispEdges"><rect width="${n+2*m}" height="${n+2*m}" fill="#fff"/><path d="${d}" fill="#111"/></svg>`}
+  catch(e){b.innerHTML='<span class="mt" style="padding:8px;text-align:center">Kod się nie wczytał. Skopiuj link.</span>'}
+}
+const HELP=()=>`Prośba o dostęp do KSeF dla aplikacji Invo\nFirma: ${AU.firm.name}, NIP ${nipf(wz?.nip||AU.firm.nip)}\n\nInvo potrzebuje tylko odczytu faktur zakupowych. Najlepiej:\n1. W Aplikacji Podatnika KSeF albo w Module Certyfikatów i Uprawnień (MCU) zamów certyfikat KSeF do uwierzytelnienia.\n2. Przekaż mi plik certyfikatu i klucz prywatny osobiście albo zaszyfrowanym kanałem, nie zwykłym e-mailem.\n\nAlbo szybciej, ale na krótszy termin: wygeneruj w MCU token KSeF tylko z uprawnieniem do przeglądania faktur.`;
+/* ---------- film ---------- */
+const mrow=(a,n,v,m,ch,cls='',d)=>`<div class="mr ${cls}"${d!=null?` style="--d:${d}s"`:''}><span class="mav">${a}</span><span class="mn">${n}</span><span class="ma">${v}</span><span class="ms">${m}</span>${ch}</div>`;
+const mi=(t,n)=>`<span class="ic ${t}">${ic(n,12,3)}</span>`;
+const SC=[
+{c:0,d:4600,t:'Poznaj Invo',s:'To aplikacja do akceptacji faktur zakupowych z KSeF. Pokażemy ją w minutę.',h:`<span class="lg big a-pop">${ic('logo',44)}</span><div class="mword a-up" style="--d:.35s">invo</div><div class="mtag a-up" style="--d:.6s">Faktury z KSeF zatwierdzasz w minutę</div><div class="mrow"><span class="mch b a-pop" style="--d:1.3s">Biała lista VAT</span><span class="mch b a-pop" style="--d:1.6s">Zmiana konta</span><span class="mch b a-pop" style="--d:1.9s">Duplikaty</span></div>`},
+{c:0,d:5000,t:'Faktury przychodzą same',s:'Invo co kilkanaście minut pobiera z KSeF faktury, na których Twoja firma jest nabywcą.',h:`<div class="mrow" style="flex-wrap:nowrap;width:100%;gap:8px"><div class="mks a-pop">${ic('plug',20)}KSeF</div><div class="flow" style="--d:.3s;width:30px"></div><div class="mc" style="position:relative;flex:1;padding:4px 12px">${mrow('SH','Stalprofil Hurt','18 450,00 zł','za 6 dni','<span class="mch">Nowa</span>','a-r',.6)}${mrow('PA','Papierowo','477,24 zł','za 12 dni','<span class="mch">Nowa</span>','a-r',1.1)}${mrow('C2','Chmura24','369,00 zł','jutro','<span class="mch">Nowa</span>','a-r',1.6)}<span class="mbadge a-pop" style="--d:2.2s">3 nowe</span></div></div>`},
+{c:0,d:5600,t:'Każda faktura jest sprawdzana',s:'Biała lista VAT, nowy numer konta, duplikaty i MPP. Ostrzeżenie widzisz, zanim zapłacisz.',h:`<div class="mc a-up" style="width:320px">${mrow('TL','TransKor Logistyka','16 974,00 zł','za 13 dni','<span class="mch x a-pop" style="--d:2s">Spoza białej listy +1</span>')}<ul class="mck"><li class="a-up" style="--d:.6s">${mi('bad','bad')}Konta nie ma na białej liście VAT</li><li class="a-up" style="--d:1.1s">${mi('bad','bad')}Nowy numer konta</li><li class="a-up" style="--d:1.6s">${mi('ok','ok')}Brak podobnych faktur</li></ul><div class="mwarn a-pop" style="--d:2.5s">Zadzwoń do dostawcy, zanim zapłacisz</div></div>`},
+{c:0,d:5000,t:'Zatwierdzasz jednym dotknięciem',s:'Albo odrzucasz, podając powód. Każdą decyzję możesz cofnąć.',h:`<div class="mc a-up" style="width:330px">${mrow('DK','Drukarnia Kolorowa','1 845,00 zł','za 3 dni','<span class="sw"><span class="mch a-out" style="--d:1.9s">Czeka</span><span class="mch ok a-pop" style="--d:1.95s">Zatwierdzona</span></span>')}<div class="mbs"><span class="mb dan">Odrzuć</span><span class="mb pri tap" style="--t:1.5s">${ic('ok',14)}Zatwierdź</span></div></div><div class="mtoast a-up" style="--d:2.2s">Zatwierdzono: Drukarnia Kolorowa <b>Cofnij</b></div>`},
+{c:0,d:5200,t:'Płacisz w terminie',s:'Zatwierdzone faktury czekają w Płatnościach. Kopiujesz dane przelewu i odhaczasz zapłaconą.',h:`<div class="mc a-up" style="width:330px"><div class="mgrp">W ciągu 7 dni</div>${mrow('BR','Biuro Rachunkowe Bilans','738,00 zł','za 2 dni','<span class="sw"><span class="mch a-out" style="--d:3s">Zatwierdzona</span><span class="mch ok a-pop" style="--d:3.05s">Zapłacona</span></span>')}<div class="mbs"><span class="mb sec tap" style="--t:1.2s">${ic('copy',14)}Dane przelewu</span><span class="mb pri tap" style="--t:2.6s">${ic('ok',14)}Zapłacona</span></div>${mrow('CS','Czysto-Serwis','1 107,00 zł','za 5 dni','<span class="mch">Zatwierdzona</span>')}</div><div class="mtoast a-up" style="--d:1.5s">Skopiowano dane przelewu</div>`},
+{c:0,d:4800,t:'Wszystko na jednym ekranie',s:'Przegląd pokazuje obieg faktur, wydatki, terminy płatności i ryzyko.',h:`<div class="mdash"><div class="mc a-up"><div class="mlab">Faktury w obiegu</div><div class="mbars">${[[78,.3],[36,.45,1],[14,.6],[55,.75],[8,.9]].map(([v,d,s])=>`<i class="mbar${s?' s':''}" style="height:${v}%;--d:${d}s"></i>`).join('')}</div></div><div style="display:grid;gap:10px"><div class="mc a-up" style="--d:.2s;padding:10px 12px"><div class="mlab">Wydatki tygodniowo</div><svg viewBox="0 0 140 44" width="100%" height="44" aria-hidden="true"><path class="mdraw" style="--d:.6s;fill:none;stroke:var(--blue);stroke-width:2.5" d="M0 34h12v-8h12v10h12v-4h12v-12h12v8h12v4h12v-14h12v10h12v6h12v-26h8"/></svg></div><div class="mgr a-up" style="--d:.4s"><span>Ryzyko</span><b>47%</b><span>kwoty nowych faktur</span></div></div></div>`},
+{c:1,d:5200,t:'Podłącz KSeF w 3 krokach',s:'Potrzebujesz certyfikatu KSeF albo tokenu. Wygenerujesz je w Aplikacji Podatnika KSeF lub w MCU.',h:`<div class="mrow" style="flex-wrap:nowrap;gap:10px"><span class="lg big a-pop" style="width:56px;height:56px;border-radius:16px">${ic('logo',32)}</span><div class="flow" style="--d:.4s"></div><div class="mks a-pop" style="--d:.7s">${ic('plug',20)}KSeF</div></div><div class="mrow" style="margin-top:14px"><span class="mstep a-up" style="--d:1.2s"><i>1</i>Sposób</span><span class="mstep a-up" style="--d:1.5s"><i>2</i>Dane</span><span class="mstep a-up" style="--d:1.8s"><i>3</i>Zakres</span></div>`},
+{c:1,d:5400,t:'Krok 1: wybierz sposób logowania',s:'Zalecamy certyfikat KSeF. Token jest szybszy, ale ma ograniczony termin ważności.',h:`<div style="width:330px;display:grid;gap:10px"><div class="a-up"><div class="mopt selA" style="--t:1.4s"><span class="mrad"><i></i></span><span><b>Certyfikat KSeF <span class="mch ok">Zalecane</span></b><small>Plik certyfikatu i klucz prywatny</small></span></div></div><div class="a-up" style="--d:.2s"><div class="mopt"><span class="mrad"></span><span><b>Token KSeF</b><small>Szybszy, ale z ograniczonym terminem</small></span></div></div><div class="mbs"><span class="mb pri tap" style="--t:2.8s">Dalej</span></div></div>`},
+{c:1,d:5600,t:'Krok 2: dodaj certyfikat i klucz',s:'Klucz prywatny zapisujesz u siebie przy składaniu wniosku o certyfikat. Do tego hasło do klucza.',h:`<div class="mc a-up" style="width:320px"><div class="mlab">Certyfikat</div><div class="mslot"><span class="mfile" style="--d:.6s">${ic('file',14)}certyfikat-ksef.crt</span><span class="a-pop" style="--d:1s;margin-left:auto">${mi('ok','ok')}</span></div><div class="mlab">Klucz prywatny</div><div class="mslot"><span class="mfile" style="--d:1.3s">${ic('file',14)}klucz-prywatny.key</span><span class="a-pop" style="--d:1.7s;margin-left:auto">${mi('ok','ok')}</span></div><div class="mlab">Hasło do klucza</div><div class="mpw"><span class="typ" style="--d:2s">••••••••</span></div><div class="mbs"><span class="mb pri tap" style="--t:3.5s">Dalej</span></div></div>`},
+{c:1,d:5200,t:'Krok 3: tylko odczyt faktur',s:'Invo pobiera faktury zakupowe. Nie wystawia faktur i nie zmienia uprawnień w KSeF.',h:`<div class="mc a-up" style="width:330px"><ul class="mck" style="border:0;margin:0;padding:0"><li class="a-up" style="--d:.4s">${mi('ok','ok')}Pobiera faktury zakupowe</li><li class="a-up" style="--d:.8s">${mi('inf','no')}Nie wystawia faktur</li><li class="a-up" style="--d:1.2s">${mi('inf','no')}Nie zmienia uprawnień w KSeF</li></ul><div class="mseg a-in" style="--d:1.6s"><span>Co 15 min</span><span>Co godzinę</span><span>Ręcznie</span></div><div class="mbs"><span class="mb pri tap" style="--t:3s">${ic('plug',14)}Połącz z KSeF</span></div></div>`},
+{c:1,d:5800,t:'Gotowe, faktury pobierają się same',s:'Nowe faktury z KSeF pojawią się w Akceptacji. Stan połączenia sprawdzisz w panelu konta.',h:`<ul class="mpg">${['Sprawdzam certyfikat','Łączę z KSeF','Sprawdzam uprawnienia','Pobieram faktury'].map((x,k)=>`<li class="a-up" style="--d:${(.2+k*.7).toFixed(1)}s;--t:${(.9+k*.7).toFixed(1)}s"><span class="mpi"><span class="sn"></span><span class="ck">${ic('ok',12,3)}</span></span>${x}</li>`).join('')}</ul><div class="mdone a-pop" style="--d:3.3s"><span class="ic2">${ic('ok',26,3)}</span>Połączono z KSeF</div>`}
+];
+const FCH=['Poznaj aplikację','Podłącz KSeF'],TK='akcept.tour',FT=SC.reduce((a,s)=>a+s.d,0),FD=$('#film');
+let F={i:0,el:0,play:false,last:0,raf:0,from:'app',ended:false},tourMem=false;
+const seen=()=>{if(tourMem)return true;try{return localStorage.getItem(TK)==='1'}catch(e){return false}};
+const markSeen=()=>{tourMem=true;try{localStorage.setItem(TK,'1')}catch(e){}};
+const mmss=ms=>{const s=Math.floor(ms/1000);return `${Math.floor(s/60)}:${pad(s%60)}`};
+$('#segs').innerHTML=SC.map((s,k)=>`<button class="sg c${s.c}" data-sg="${k}" aria-label="Scena ${k+1}: ${esc(s.t)}"><i><b></b></i></button>`).join('');
+$('#fchap').innerHTML=FCH.map((c,k)=>`<button data-ch="${k}">${k+1}. ${c}</button>`).join('');
+function fFit(){const s=$('#stg');if(s.clientWidth)s.style.setProperty('--k',Math.min(s.clientWidth/400,s.clientHeight/320,1.6).toFixed(3))}
+new ResizeObserver(fFit).observe($('#stg'));
+function fPaint(){const s=SC[F.i];document.querySelectorAll('.sg b').forEach((b,k)=>b.style.setProperty('--f',k<F.i?1:k>F.i?0:Math.min(1,F.el/s.d).toFixed(3)));$('#ftm').textContent=`${mmss(SC.slice(0,F.i).reduce((a,x)=>a+x.d,0)+F.el)} / ${mmss(FT)}`}
+function fScene(){const s=SC[F.i];$('#stg').innerHTML=`<div class="cv">${s.h}</div>`;$('#fmt').textContent=s.t;$('#fsub').textContent=s.s;$('#fch').textContent=`Rozdział ${s.c+1} z 2`;document.querySelectorAll('#fchap button').forEach((b,k)=>b.setAttribute('aria-current',String(k===s.c)));fPaint()}
+function fFrame(ts){F.raf=0;if(!FD.open||!F.play)return;if(F.last&&ts-F.last<250)F.el+=ts-F.last;F.last=ts;
+  if(F.el>=SC[F.i].d){if(F.i<SC.length-1){F.i++;F.el=0;fScene()}else{F.el=SC[F.i].d;fPaint();fEnd();return}}
+  fPaint();F.raf=requestAnimationFrame(fFrame)}
+function fPlay(on){F.play=on;F.last=0;$('#stg').classList.toggle('paused',!on);$('#fpp').innerHTML=ic(on?'pause':'play',20);$('#fpp').setAttribute('aria-label',on?'Pauza':'Odtwórz');if(on&&!F.raf)F.raf=requestAnimationFrame(fFrame)}
+function fGo(i){F.i=Math.max(0,Math.min(SC.length-1,i));F.el=0;F.ended=false;$('#fend').hidden=true;fScene();fPlay(true)}
+function fEnd(){F.ended=true;fPlay(false);$('#fpp').innerHTML=ic('again',20);$('#fpp').setAttribute('aria-label','Obejrzyj od początku');
+  const pri=F.from==='wz'?['fclose','Wróć do podłączania']:F.from==='login'?['fclose','Zaloguj się']:AU&&!AU.ksef?['fgo',`${ic('plug',18)}Podłącz KSeF teraz`]:['fclose','Przejdź do faktur'];
+  $('#fend').innerHTML=`<button class="b sec" id="fagain">${ic('again',18)}Obejrzyj jeszcze raz</button><button class="b pri" id="${pri[0]}">${pri[1]}</button>`;$('#fend').hidden=false;$('#fskip').textContent='Zamknij';$('#'+pri[0]).focus()}
+function filmOpen(ch=0,from='app'){F={i:Math.max(0,SC.findIndex(s=>s.c===ch)),el:0,play:false,last:0,raf:0,from,ended:false};markSeen();$('#fend').hidden=true;$('#fskip').textContent=from==='first'||from==='auto'?'Pomiń':'Zamknij';if(!FD.open)FD.showModal();fFit();fScene();fPlay(true);$('#fpp').focus()}
+function filmClose(){const f=F.from,ended=F.ended;fPlay(false);cancelAnimationFrame(F.raf);F.raf=0;if(FD.open)FD.close();$('#stg').innerHTML='';
+  if((f==='auto'||f==='first')&&!ended)toast('Film „Jak to działa” włączysz w każdej chwili u góry ekranu')}
+FD.addEventListener('cancel',e=>{e.preventDefault();filmClose()});
+FD.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();$('#fnext').click()}else if(e.key==='ArrowLeft'){e.preventDefault();$('#fprev').click()}else if(e.key==='k'){$('#fpp').click()}});
+document.addEventListener('click',e=>{
+  const g=s=>e.target.closest(s);let x;
+  if(e.target===FD){filmClose();return}
+  if(g('#fbtn')){filmOpen(0,'app');return}
+  if(g('#lfilm')){filmOpen(0,'login');return}
+  if(g('#wzfilm')){filmOpen(1,'wz');return}
+  if(g('#accfilm')){acc(false);filmOpen(0,'app');return}
+  if(g('#cplink')){clip(APP_URL,'Skopiowano link do Invo');return}
+  if(!g('#film'))return;
+  if(g('#fskip')||g('#fclose')){filmClose();return}
+  if(g('#fgo')){const first=F.from==='first';F.from='x';filmClose();wzStart(first);return}
+  if(g('#fagain')){fGo(0);return}
+  if(g('#fpp')){F.ended?fGo(0):fPlay(!F.play);return}
+  if(g('#fprev')){fGo(F.el>1500?F.i:F.i-1);return}
+  if(g('#fnext')){if(F.i<SC.length-1)fGo(F.i+1);else if(!F.ended){F.el=SC[F.i].d;fPaint();fEnd()}return}
+  if(x=g('[data-sg]')){fGo(+x.dataset.sg);return}
+  if(x=g('[data-ch]')){fGo(SC.findIndex(s=>s.c===+x.dataset.ch));return}
+});
+document.addEventListener('submit',e=>{
+  e.preventDefault();const id=e.target.id;
+  if(id==='fe'){const v=$('#em').value.trim();gs.email=v;if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v))return gErr('Wpisz poprawny adres e-mail, np. imie@firma.pl.','#em');gs.step='code';gs.err='';gRender();return}
+  if(id==='fc'){const v=$('#cd').value.replace(/\D/g,'');if(v.length!==6)return gErr('Kod ma 6 cyfr.','#cd');gs.step='firm';gs.err='';gRender();return}
+  if(id==='ff'){const raw=$('#fnip').value,p=raw.replace(/\D/g,'');gs.nip=raw;
+    if(p.length!==10)return gErr('NIP ma 10 cyfr.','#fnip');if(!nipOk(p))return gErr('Ten NIP ma błędną cyfrę kontrolną. Sprawdź, czy nie ma literówki.','#fnip');
+    if(!gs.lk||gs.lk.nip!==p||gs.lk.st==='idle'){clearTimeout(lkT);runLookup(p);return}
+    if(gs.lk.st==='load')return;
+    const n=($('#fn')?.value||'').trim();gs.name=n;if(!/[\p{L}\p{N}]/u.test(n))return gErr('Wpisz nazwę firmy.','#fn');
+    AU={email:gs.email,demo:false,firm:firmFrom(gs.lk.st==='ok'?gs.lk.d:{},n,p),ksef:null};saveAu();gs={step:'email',email:'',err:''};
+    gateOn(false);view='dash';render();
+    if(!seen())filmOpen(0,'first');else toast('Gotowe. Podłącz KSeF, aby pobierać swoje faktury.')}
+  if(id==='ctf'){ctlSave();return}
+});
+document.addEventListener('change',e=>{
+  const t=e.target;if(!wz)return;
+  if(t.name==='m'){wz.method=t.value;$('#tokw').hidden=t.value!=='token';return}
+  if(['env','freq','back'].includes(t.name)){wz[t.name]=t.value;return}
+  if(t.id==='cf'||t.id==='kf'){const f=t.files?.[0];wz[t.id]=f?f.name:'';const l=t.closest('.file');l.classList.toggle('has',!!f);l.querySelector('span').textContent=f?f.name:t.id==='cf'?'Wybierz plik .crt, .cer lub .pem':'Wybierz plik .key lub .pem';return}
+});
+document.addEventListener('click',e=>{
+  const g=s=>e.target.closest(s);let x;
+  if(g('#cpmcp')){clip(`${NIP_API}/mcp`,'Skopiowano adres konektora');return}
+  if(g('#tryn')){const i=$('#fnip');i.value='123-456-32-18';i.removeAttribute('aria-invalid');$('#er').textContent='';nipInput(i.value);return}
+  if(g('#demo')){AU={email:'',demo:true,firm:firmFrom({...DEMO_FIRMS[DEMO_NIP],src:'demo'},'Twoja Firma sp. z o.o.',DEMO_NIP),ksef:{method:'cert',env:'test',freq:'15',back:'30',since:Date.now()}};saveAu();gateOn(false);render();toast('Wersja demo: dane i połączenie są przykładowe');if(!seen())filmOpen(0,'auto');return}
+  if(g('#chg')){gs.step='email';gs.err='';gRender();return}
+  if(g('#wzx')){wzEnd(wz.first?'KSeF podłączysz później w menu konta':'');return}
+  if(g('#wz1')){const p=$('#wnip').value.replace(/\D/g,'');if(!nipOk(p))return gErr(p.length!==10?'NIP ma 10 cyfr.':'Ten NIP ma błędną cyfrę kontrolną.','#wnip');wz.nip=p;wz.err='';wz.step=2;gRender();return}
+  if(g('#wz2')){if(wz.method==='cert'&&!(wz.cf&&wz.kf))return gErr('Wybierz plik certyfikatu i plik klucza.',wz.cf?'#kf':'#cf');if(wz.method==='token'&&wz.token.trim().length<20)return gErr('Token jest za krótki. Wklej cały ciąg z MCU.','#tk');wz.err='';wz.step=3;gRender();return}
+  if(g('#wzb')){wz.err='';wz.step--;gRender();return}
+  if(g('#wzgo')){wz.step=4;wz.p=0;gRender();wz.t=setTimeout(tick,700);return}
+  if(g('#wzdone')){wzEnd('Połączono z KSeF');return}
+  if(g('#wzhelp')){clip(HELP(),'Skopiowano instrukcję. Wklej ją w wiadomości do księgowej.');return}
+  if(g('#me')){acc(true);return}
+  if(g('#accx')||e.target.id==='acc'){acc(false);$('#me').focus({preventScroll:true});return}
+  if(g('#accon')||g('#banon')||g('#accre')){wzStart(false);return}
+  if(g('#accsync')){acc(false);refresh();return}
+  if(x=g('#accoff')){
+    if(x.dataset.arm){AU.ksef=null;saveAu();acc(false);render();toast('Odłączono KSeF');return}
+    x.dataset.arm='1';x.textContent='Dotknij ponownie, aby odłączyć';setTimeout(()=>{if(x.isConnected){delete x.dataset.arm;x.textContent='Odłącz KSeF'}},3000);return}
+  if(g('#out')){AU=null;saveAu();acc(false);close();view='dash';qv='';AI.q='';AI.img=null;AI.props=null;AI.note='';AI.err='';undo=null;$('#to').classList.remove('on');gm='login';gs={step:'email',email:'',err:''};render();gateOn(true);gRender();return}
+});
+document.addEventListener('click',e=>{
+  const g=s=>e.target.closest(s);let x;
+  if(g('#gate')||g('#acc')||g('#film'))return;
+  if(g('#cadd')){csOpen({type:'limit',scope:'all',target:'',amt:0});return}
+  if(x=g('[data-ce]')){const c=S.ctl.find(c=>c.id===x.dataset.ce);if(c)csOpen({...c});return}
+  if(g('#csx')||e.target.id==='cs'){csClose();return}
+  if(g('#cdel')){const k=S.ctl.findIndex(c=>c.id===ce.id),c=S.ctl[k];if(k<0)return;S.ctl.splice(k,1);save();csClose();render();toast('Usunięto kontrolę',()=>{S.ctl.splice(k,0,c);save();render()});return}
+  if(g('#aigo')){aiRun(false);return}
+  if(g('#aisug')){aiRun(true);return}
+  if(g('#aistop')){AI.ac?.abort();return}
+  if(g('#aifx')){AI.img=null;paintAI(true);return}
+  if(g('#aino')){AI.props=null;AI.note='';paintAI();return}
+  if(x=g('[data-pe]')){e.preventDefault();const k=+x.dataset.pe;csOpen({...AI.props[k],pk:k});return}
+  if(g('#aiadd')){const ks=[...document.querySelectorAll('[data-pk]:checked')].map(x=>+x.dataset.pk);if(!ks.length){toast('Zaznacz co najmniej jedną kontrolę.');return}
+    ks.forEach((k,j)=>{const{why,...c}=AI.props[k];S.ctl.push({...c,id:'c'+Date.now().toString(36)+j})});AI.props=null;AI.note='';AI.q='';AI.img=null;save();render();toast(`Dodano ${ks.length} ${pl(ks.length,'kontrolę','kontrole','kontroli')}`);return}
+  if(g('#tg')){const m=isDark()?'light':'dark';R0.dataset.mode=m;try{localStorage.setItem('akcept.theme',m)}catch(err){}paintTg();return}
+  if(x=g('[data-v]')){view=x.dataset.v;render();scrollTo({top:0});return}
+  if(x=g('[data-f]')){filt=x.dataset.f;render();return}
+  if(x=g('[data-q]')){ansK=+x.dataset.q;$('#ans').innerHTML=Q[ansK][1]();document.querySelectorAll('.qc').forEach(c=>c.setAttribute('aria-pressed',String(c===x)));return}
+  if(g('#showR')){filt='risk';render();$('#lst').scrollIntoView({behavior:smooth()});return}
+  if(x=g('[data-copyacc]')){clip(find(x.dataset.copyacc).acc.replace(/\s/g,''),'Skopiowano numer konta',NOCOPY);return}
+  if(x=g('[data-copy]')){copyPay(x.dataset.copy);return}
+  if(x=g('[data-paid]')){const i=find(x.dataset.paid);act(i.id,{status:'paid',at:Date.now()},`Zapłacona: ${short(i.sup)}`);return}
+  if(x=g('[data-ok]')){const i=find(x.dataset.ok);act(i.id,{status:'ok',at:Date.now()},`Zatwierdzono: ${short(i.sup)}`);return}
+  if(x=g('[data-rej]')){cur=x.dataset.rej;sheet(true);return}
+  if(x=g('[data-reason]')){const i=find(cur);if(i)act(i.id,{status:'rej',reason:x.dataset.reason,at:Date.now()},`Odrzucono: ${short(i.sup)}`);return}
+  if(x=g('#mn [data-id]')){open(x.dataset.id);return}
+  if(g('#rf')||g('#rf2')){AU?.ksef?refresh():wzStart(false);return}
+  if(g('#bk')||e.target.id==='scr'){close();return}
+  if(g('#shx')||e.target.id==='sh'){sheet(false);if(!$('#det').classList.contains('on'))cur=null;return}
+  if(g('#unp')){const i=find(cur);act(i.id,{status:'ok',at:Date.now()},'Przeniesiono do płatności');return}
+  if(g('#rst')){const i=find(cur);act(i.id,{status:'new',reason:'',at:0},'Faktura wróciła do akceptacji');return}
+  if(g('#tu')){if(undo){undo();undo=null}$('#to').classList.remove('on');return}
+  if(x=g('#rs')){
+    if(x.dataset.arm){S=demo();save();qv='';render();toast('Przywrócono dane przykładowe');return}
+    x.dataset.arm='1';x.textContent='Dotknij ponownie, aby przywrócić';setTimeout(()=>{if(x.isConnected){delete x.dataset.arm;x.textContent='Przywróć dane przykładowe'}},3000);
+  }
+});
+document.addEventListener('input',e=>{
+  if(e.target.id==='q'){qv=e.target.value;$('#hl').innerHTML=histRows()}
+  if(e.target.id==='nt'){const i=find(cur);if(i){i.note=e.target.value;save()}}
+  if(e.target.id==='tk'&&wz)wz.token=e.target.value;
+  if(e.target.classList?.contains('inp')&&e.target.getAttribute('aria-invalid')){e.target.removeAttribute('aria-invalid');const r=e.target.closest('#cs')?$('#cer'):$('#er');if(r)r.textContent='';if(wz)wz.err='';else gs.err=''}
+  if(e.target.id==='fnip')nipInput(e.target.value);
+  if(e.target.id==='fn')gs.name=e.target.value;
+  if(e.target.id==='aiq')AI.q=e.target.value;
+});
+document.addEventListener('change',async e=>{
+  const t=e.target;
+  if(t.name==='ct'){$('#cscope').hidden=t.value==='price';$('#ckw').hidden=t.value!=='price';$('#cs3l').textContent=AMT_L[t.value];return}
+  if(t.id==='aif'){const f=t.files?.[0];t.value='';if(!f)return;if(!/^image\//.test(f.type)){toast('Dodaj zdjęcie albo zrzut ekranu (JPG, PNG).');return}AI.img={name:f.name,blob:await shrink(f)};paintAI(true);return}
+});
+document.addEventListener('keydown',e=>{if($('#film').open)return;
+  /* Enter w kreatorze KSeF działa jak „Dalej” */
+  if(e.key==='Enter'&&wz&&e.target.matches?.('#gate input:not([type=file])')){e.preventDefault();($('#wz1')||$('#wz2'))?.click();return}
+  if(e.key==='Escape'){if($('#cs').classList.contains('on'))csClose();else if($('#acc').classList.contains('on')){acc(false);$('#me').focus({preventScroll:true})}else if($('#sh').classList.contains('on')){sheet(false);if(!$('#det').classList.contains('on'))cur=null}else if(cur)close()}});
+const start=d=>{S=migrate((d&&Array.isArray(d.inv))?d:(load()||demo()));save();AU=loadAu();render();if(!AU){gm='login';gateOn(true);gRender(false)}else if(!seen())filmOpen(0,'auto')};
+window.claude?.hot?.snapshot?.(()=>S);
+(async()=>{try{const s=await window.claude?.use?.('sample');if(!s)return;SMP=s;try{SMPimg=!!(await s.limits?.())?.images}catch(e){}if(view==='ctl'&&S)render()}catch(e){}})();
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+<script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+</body>
+</html>
